@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <title>Test Documentation</title>
+        <style>
+            body {
+                text-rendering: optimizeLegibility;
+                font-family: Source SansSerif Pro, Arial, sans-serif;
+                font-variant-ligatures: common-ligatures;
+                font-kerning: normal;
+                margin-left: 2rem;
+                background-color: #fff;
+                color: #000;
+            }
+
+            body > ul > li {
+                font-size: larger;
+            }
+
+            h2 {
+                font-size: larger;
+                text-decoration-line: underline;
+                text-decoration-thickness: 2px;
+                margin: 0;
+                padding: 0.5rem 0;
+            }
+
+            ul {
+                list-style: none;
+                margin: 0 0 2rem;
+                padding: 0 0 0 1rem;
+                text-indent: -1rem;
+            }
+
+            .success:before {
+                color: #4e9a06;
+                content: '✓';
+                padding-right: 0.5rem;
+            }
+
+            .defect {
+                color: #a40000;
+            }
+
+            .defect:before {
+                color: #a40000;
+                content: '✗';
+                padding-right: 0.5rem;
+            }
+        </style>
+    </head>
+    <body>
+        <h2>Api Workflow Integration</h2>
+        <ul>
+            <li class="success">Api rejects requests without credentials</li>
+            <li class="success">Login page redirects already signed in users</li>
+            <li class="success">Bearer token authenticates and lists assigned farms</li>
+            <li class="success">Api refuses a farm the user is not assigned to</li>
+            <li class="success">Journal create post and reverse workflow</li>
+            <li class="success">Unbalanced journal is rejected</li>
+            <li class="success">Inventory stock endpoint returns farm scoped products</li>
+            <li class="success">Vaccination worklist is available</li>
+            <li class="success">Milk production rejects an empty batch</li>
+            <li class="success">Sales invoice rejects an empty line set</li>
+            <li class="success">Iot ingestion is idempotent for the same timestamp</li>
+        </ul>
+        <h2>Backup</h2>
+        <ul>
+            <li class="success">Split sql keeps semicolons inside strings and skips comments</li>
+            <li class="success">Path rejects unsafe names</li>
+            <li class="success">Upload name is safe</li>
+            <li class="success">Recognises dfms backups</li>
+            <li class="success">Prune keeps the newest files of one prefix</li>
+            <li class="success">Size label</li>
+        </ul>
+        <h2>Delivery Schedule</h2>
+        <ul>
+            <li class="success">Is due with data set "daily on start"</li>
+            <li class="success">Is due with data set "daily before start"</li>
+            <li class="success">Is due with data set "paused"</li>
+            <li class="success">Is due with data set "after end"</li>
+            <li class="success">Is due with data set "on end"</li>
+            <li class="success">Is due with data set "alternate even"</li>
+            <li class="success">Is due with data set "alternate odd"</li>
+            <li class="success">Is due with data set "alternate across month"</li>
+            <li class="success">Is due with data set "weekly same weekday"</li>
+            <li class="success">Is due with data set "weekly other day"</li>
+            <li class="success">Is due with data set "monthly same day"</li>
+            <li class="success">Is due with data set "monthly other day"</li>
+            <li class="success">Is due with data set "monthly 31st in February"</li>
+            <li class="success">Is due with data set "monthly 31st in April"</li>
+            <li class="success">Is due with data set "unknown frequency"</li>
+        </ul>
+        <h2>Example Database</h2>
+        <ul>
+            <li class="success">Model find all</li>
+            <li class="success">Soft delete leaves row</li>
+        </ul>
+        <h2>Example Session</h2>
+        <ul>
+            <li class="success">Session simple</li>
+        </ul>
+        <h2>Health</h2>
+        <ul>
+            <li class="success">Is defined app path</li>
+            <li class="success">Base url has been set</li>
+        </ul>
+        <h2>Installer Env</h2>
+        <ul>
+            <li class="success">Keeps secrets and quotes values</li>
+            <li class="success">Generates missing secrets</li>
+            <li class="success">Writes and keeps the api secret</li>
+            <li class="success">Defaults to the built in license server</li>
+            <li class="success">Reads values back from an env file</li>
+        </ul>
+        <h2>Inventory Calculation</h2>
+        <ul>
+            <li class="success">Money helpers</li>
+            <li class="success">Calculates order totals</li>
+            <li class="success">Rejects invalid orders with data set "no lines"</li>
+            <li class="success">Rejects invalid orders with data set "only blank rows"</li>
+            <li class="success">Rejects invalid orders with data set "missing product"</li>
+            <li class="success">Rejects invalid orders with data set "zero quantity"</li>
+            <li class="success">Rejects invalid orders with data set "negative rate"</li>
+            <li class="success">Rejects invalid orders with data set "duplicate product"</li>
+        </ul>
+        <h2>License Token Verifier</h2>
+        <ul>
+            <li class="success">Accepts valid hs 256 token</li>
+            <li class="success">Rejects invalid hs 256 signature</li>
+            <li class="success">Rejects token for different installation</li>
+        </ul>
+        <h2>Localization</h2>
+        <ul>
+            <li class="success">Catalogues are valid utf 8 without replacement characters</li>
+            <li class="success">Core keys are translated in both locales</li>
+            <li class="success">Untranslated keys still fall back to english</li>
+            <li class="success">Language service switches locale</li>
+        </ul>
+        <h2>Milk Collection Rules</h2>
+        <ul>
+            <li class="success">Good milk passes</li>
+            <li class="success">Each rule can fail</li>
+            <li class="success">Boundary values pass</li>
+            <li class="success">Untested adulteration fails</li>
+            <li class="success">Blank setting switches check off</li>
+            <li class="success">Temperature check is off by default</li>
+            <li class="success">Close reconciles within tolerance</li>
+            <li class="success">Close blocks when not reconciled</li>
+            <li class="success">Close blocks large allocation variance</li>
+            <li class="success">Failed test means nothing accepted</li>
+            <li class="success">Close needs items measurement and test</li>
+        </ul>
+        <h2>Resource Paths</h2>
+        <ul>
+            <li class="success">Every resource path has a list route</li>
+        </ul>
+        <h2>Sales Service Calculation</h2>
+        <ul>
+            <li class="success">Money conversion is exact and rounds half up</li>
+            <li class="success">Rejects non numeric amounts</li>
+            <li class="success">Calculates lines tax and totals</li>
+            <li class="success">Totals avoid floating point drift</li>
+            <li class="success">Discount requires approval and cannot exceed line</li>
+            <li class="success">Rejects invalid lines with data set "zero quantity"</li>
+            <li class="success">Rejects invalid lines with data set "negative quantity"</li>
+            <li class="success">Rejects invalid lines with data set "negative rate"</li>
+            <li class="success">Rejects invalid lines with data set "tax over 100"</li>
+            <li class="success">Rejects invalid lines with data set "no description"</li>
+            <li class="success">Rejects empty invoice</li>
+        </ul>
+        <h2>Table Exporter</h2>
+        <ul>
+            <li class="success">Column letters</li>
+            <li class="success">Csv neutralises formulas but keeps numbers</li>
+            <li class="success">Xlsx is a valid workbook</li>
+        </ul>
+        <h2>Vaccination Schedule</h2>
+        <ul>
+            <li class="success">Interval adds days</li>
+            <li class="success">Interval crosses year</li>
+            <li class="success">Leap year</li>
+            <li class="success">One off vaccine has no next dose</li>
+        </ul>
+    </body>
+</html>

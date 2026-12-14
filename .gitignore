@@ -1,0 +1,4 @@
+/writable/license-installation.json
+/writable/installed.lock
+/.env.before-install-*
+/writable/backups/

@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DFMS User Guide · Dairy Farm Management System</title>
+<meta name="description" content="End-user and administrator guide for the Dairy Farm Management System (DFMS).">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+    :root {
+        --dfms-green: #146c43;
+        --dfms-green-soft: #e8f3ee;
+        --dfms-ink: #1f2933;
+    }
+    body {
+        color: var(--dfms-ink);
+        background: #f6f8f7;
+        font-size: .95rem;
+    }
+    .guide-hero {
+        background: linear-gradient(135deg, #0f5132 0%, #146c43 55%, #1f9d63 100%);
+        color: #fff;
+        border-radius: 1rem;
+        padding: 2.5rem;
+    }
+    .guide-hero .badge {
+        background: rgba(255, 255, 255, .18);
+        border: 1px solid rgba(255, 255, 255, .35);
+    }
+    .guide-shell {
+        display: grid;
+        grid-template-columns: 270px minmax(0, 1fr);
+        gap: 1.5rem;
+        align-items: start;
+    }
+    @media (max-width: 991.98px) {
+        .guide-shell { grid-template-columns: 1fr; }
+    }
+    .guide-nav {
+        position: sticky;
+        top: 1rem;
+        max-height: calc(100vh - 2rem);
+        overflow: auto;
+        background: #fff;
+        border: 1px solid #e3e8e5;
+        border-radius: .85rem;
+        padding: .9rem;
+    }
+    .guide-nav .nav-link {
+        color: #3d4b45;
+        border-radius: .5rem;
+        padding: .35rem .6rem;
+        font-size: .87rem;
+    }
+    .guide-nav .nav-link:hover,
+    .guide-nav .nav-link.active {
+        background: var(--dfms-green-soft);
+        color: var(--dfms-green);
+    }
+    .guide-nav .nav-heading {
+        font-size: .72rem;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: #7b8a83;
+        margin: 1rem .6rem .3rem;
+        font-weight: 700;
+    }
+    .card-guide {
+        background: #fff;
+        border: 1px solid #e3e8e5;
+        border-radius: .85rem;
+    }
+    .section-card {
+        scroll-margin-top: 1rem;
+        margin-bottom: 1.25rem;
+        padding: 1.6rem 1.75rem;
+    }
+    .section-card h2 {
+        font-size: 1.3rem;
+        color: var(--dfms-green);
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+    .section-card h3 {
+        font-size: 1.02rem;
+        margin-top: 1.4rem;
+        font-weight: 700;
+    }
+    .section-card h4 {
+        font-size: .94rem;
+        margin-top: 1.1rem;
+        font-weight: 700;
+    }
+    .step {
+        display: flex;
+        gap: .85rem;
+        margin-bottom: .9rem;
+    }
+    .step-num {
+        flex: 0 0 1.75rem;
+        height: 1.75rem;
+        border-radius: 50%;
+        background: var(--dfms-green-soft);
+        color: var(--dfms-green);
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        font-size: .82rem;
+    }
+    code.inline {
+        background: #eef3f0;
+        padding: .1rem .35rem;
+        border-radius: .3rem;
+        color: #0f5132;
+    }
+    pre {
+        background: #10251a;
+        color: #d9f0e3;
+        padding: 1rem 1.1rem;
+        border-radius: .7rem;
+        overflow: auto;
+        font-size: .82rem;
+        line-height: 1.55;
+    }
+    pre .comment { color: #8fb6a1; }
+    table.table-guide th {
+        background: #f1f6f3;
+        color: #274c3a;
+        font-size: .82rem;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+    }
+    table.table-guide td { font-size: .88rem; vertical-align: top; }
+    .callout {
+        border-left: 4px solid var(--dfms-green);
+        background: var(--dfms-green-soft);
+        border-radius: .4rem;
+        padding: .85rem 1rem;
+        font-size: .89rem;
+    }
+    .callout.warn {
+        border-left-color: #b45309;
+        background: #fdf3e6;
+    }
+    .callout.danger {
+        border-left-color: #b02a37;
+        background: #fbeaec;
+    }
+    .pill {
+        display: inline-block;
+        font-size: .72rem;
+        font-weight: 600;
+        padding: .18rem .5rem;
+        border-radius: 999px;
+        background: var(--dfms-green-soft);
+        color: var(--dfms-green);
+    }
+    .guide-footer {
+        color: #7b8a83;
+        font-size: .82rem;
+        padding: 1.5rem 0 2rem;
+    }
+    @media print {
+        body { background: #fff; font-size: 10.5pt; }
+        .guide-nav, .no-print { display: none !important; }
+        .guide-shell { display: block; }
+        .guide-hero { background: #146c43 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .section-card, .card-guide { border: 1px solid #ccc; page-break-inside: avoid; }
+        pre { background: #f4f4f4; color: #111; border: 1px solid #ddd; }
+        a { color: inherit; text-decoration: none; }
+    }
+</style>
+</head>
+<body>
+<div class="container-xxl py-4">
+
+    <header class="guide-hero mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <i class="bi bi-moisture fs-3"></i>
+                    <span class="badge rounded-pill">Version 1.0</span>
+                    <span class="badge rounded-pill">December 2026</span>
+                </div>
+                <h1 class="h3 mb-1">Dairy Farm Management System</h1>
+                <p class="mb-0 opacity-75">User guide for farm owners, managers, operators, accountants and administrators.</p>
+            </div>
+            <div class="text-end small opacity-75">
+                <div><i class="bi bi-globe2 me-1"></i> English · हिन्दी · বাংলা</div>
+                <div><i class="bi bi-printer me-1"></i> Print this page for a PDF copy</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="guide-shell">
+        <nav class="guide-nav no-print" aria-label="Guide contents">
+            <div class="nav-heading">Getting started</div>
+            <ul class="nav flex-column">
+                <li><a class="nav-link" href="#overview">Overview</a></li>
+                <li><a class="nav-link" href="#installer">Web installer</a></li>
+                <li><a class="nav-link" href="#quick-start">Quick start (command line)</a></li>
+                <li><a class="nav-link" href="#demo-accounts">Demo accounts</a></li>
+                <li><a class="nav-link" href="#signing-in">Signing in &amp; navigation</a></li>
+                <li><a class="nav-link" href="#dashboard">Dashboard</a></li>
+            </ul>
+            <div class="nav-heading">Farm operations</div>
+            <ul class="nav flex-column">
+                <li><a class="nav-link" href="#livestock">Livestock</a></li>
+                <li><a class="nav-link" href="#milk">Milk production</a></li>
+                <li><a class="nav-link" href="#health">Health &amp; vaccination</a></li>
+                <li><a class="nav-link" href="#breeding">Breeding</a></li>
+                <li><a class="nav-link" href="#feed">Feed</a></li>
+                <li><a class="nav-link" href="#inventory">Inventory &amp; purchases</a></li>
+                <li><a class="nav-link" href="#sales">Sales &amp; deliveries</a></li>
+                <li><a class="nav-link" href="#finance">Finance &amp; accounting</a></li>
+                <li><a class="nav-link" href="#employees">Employees &amp; payroll</a></li>
+                <li><a class="nav-link" href="#iot">IoT devices</a></li>
+            </ul>
+            <div class="nav-heading">Reference</div>
+            <ul class="nav flex-column">
+                <li><a class="nav-link" href="#reports">Reports &amp; exports</a></li>
+                <li><a class="nav-link" href="#administration">Administration</a></li>
+                <li><a class="nav-link" href="#api">REST API v1</a></li>
+                <li><a class="nav-link" href="#backup-restore">Backup &amp; restore</a></li>
+                <li><a class="nav-link" href="#operations">Scheduled jobs &amp; backup</a></li>
+                <li><a class="nav-link" href="#troubleshooting">Troubleshooting</a></li>
+                <li><a class="nav-link" href="#permissions">Permission reference</a></li>
+            </ul>
+        </nav>
+
+        <main>
+
+            <!-- Overview -->
+            <section id="overview" class="card-guide section-card">
+                <h2><i class="bi bi-info-circle"></i> Overview</h2>
+                <p>DFMS runs a complete dairy operation from a browser: herd records, milk
+                    production and collections, veterinary care, breeding, feed and inventory,
+                    sales, double-entry accounting, payroll, IoT sensor monitoring and reports.</p>
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 h-100" style="background:#f1f6f3">
+                            <h3 class="mt-0"><i class="bi bi-people me-1"></i> Multi-farm by design</h3>
+                            <p class="mb-0 small">Every record belongs to one farm. Users only see farms
+                                they are assigned to, and the farm switcher changes the active context.
+                                The server never trusts a farm id sent by a browser or API client.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 h-100" style="background:#f1f6f3">
+                            <h3 class="mt-0"><i class="bi bi-journal-check me-1"></i> Audit-ready books</h3>
+                            <p class="mb-0 small">Financial documents post journals automatically. Posted
+                                journals are immutable: corrections are made with reversal entries, never by
+                                editing history. Every important action is written to the audit log.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="callout mt-3">
+                    <strong>This guide is the HTML edition.</strong> A Markdown copy lives at
+                    <code class="inline">docs/USER_GUIDE.md</code>; operations and deployment notes are in
+                    <code class="inline">docs/OPERATIONS.md</code>.
+                </div>
+            </section>
+
+            <!-- Web installer -->
+            <section id="installer" class="card-guide section-card">
+                <h2><i class="bi bi-magic"></i> Web installer</h2>
+                <p>The web installer sets up DFMS on a new server from the browser, without command-line access.
+                    It writes <code class="inline">.env</code>, creates the tables, roles, permissions and built-in
+                    settings, and creates your first farm and Super Administrator login. Use it on shared hosting or
+                    whenever you prefer not to run <code class="inline">php spark</code>. To set up from the command line
+                    instead, see <a href="#quick-start">Quick start</a>.</p>
+
+                <h3>Before you start</h3>
+                <ul>
+                    <li>Upload the whole project, including the <code class="inline">vendor/</code> and
+                        <code class="inline">system/</code> folders, and point the web server's document root at
+                        <code class="inline">public/</code>.</li>
+                    <li>Create an <strong>empty</strong> MySQL / MariaDB database and a user for it (the installer can
+                        also create the database if the user is allowed to).</li>
+                    <li>Make the project folder and <code class="inline">writable/</code> (with
+                        <code class="inline">cache</code>, <code class="inline">logs</code>,
+                        <code class="inline">session</code> and <code class="inline">uploads</code>) writable by the web server.</li>
+                </ul>
+
+                <h3>Switching the installer on and off</h3>
+                <p>The installer lives in <code class="inline">public/installer/</code> and only runs while the
+                    folder has exactly that name. Any other name (for example
+                    <code class="inline">public/installer_off</code>) switches it off and the page returns
+                    &ldquo;Not Found&rdquo;. Open <code class="inline">https://your-site/installer/</code> to start.</p>
+                <p>Until the site is installed there is no <code class="inline">.env</code> file. While it is missing, every
+                    page of the site sends visitors to the installer automatically. If the installer is switched off, the
+                    site shows a short &ldquo;not installed yet&rdquo; message (HTTP 503) explaining how to switch it on.</p>
+
+                <div class="step"><span class="step-num">1</span><div>
+                    <strong>Requirements</strong><br>
+                    Checks PHP 8.2+, the extensions <code class="inline">intl</code>, <code class="inline">mbstring</code>,
+                    <code class="inline">mysqli</code>, <code class="inline">json</code>, <code class="inline">curl</code>,
+                    <code class="inline">openssl</code>, <code class="inline">fileinfo</code> and <code class="inline">gd</code>,
+                    the <code class="inline">vendor/</code> and <code class="inline">system/</code> folders, and the writable folders.
+                    Fix every item marked ✗ and press <em>Check again</em>.
+                </div></div>
+                <div class="step"><span class="step-num">2</span><div>
+                    <strong>Database and site address</strong><br>
+                    Enter the database host, port, name, user and password, and the address people will open (ending
+                    with <code class="inline">/</code>; use <code class="inline">https://</code> when the site has a
+                    certificate). The installer tests the connection. It accepts an empty database, a database left
+                    by an interrupted install, or an existing DFMS database (see <em>Upgrading</em> below). A database
+                    holding other applications' tables is refused.
+                </div></div>
+                <div class="step"><span class="step-num">3</span><div>
+                    <strong>Farm and administrator — or restore a backup</strong><br>
+                    For an empty database, choose <em>New installation</em> or <em>Restore a backup</em>.
+                    For a new installation enter:
+                    <ul class="mb-0">
+                        <li><strong>First farm</strong> — farm code (for example <code class="inline">FRM-001</code>),
+                            name, contact details, country, time zone, currency, language and the month the financial
+                            year starts. The farm gets the standard chart of accounts, the current fiscal year with its
+                            monthly periods, and the default feed and inventory categories.</li>
+                        <li><strong>Super Administrator</strong> — full name, email (the login) and a password of at
+                            least 8 characters with letters and numbers.</li>
+                        <li><strong>Allow public sign-up</strong> — off by default, so only administrators add users.
+                            You can change it later in Settings.</li>
+                        <li><strong>Demo farm</strong> — off by default. Ticking it also adds the demo farm
+                            <code class="inline">FRM-001 · Green Valley Dairy</code> with sample data and the
+                            <a href="#demo-accounts">demo logins</a>. For evaluation only.</li>
+                    </ul>
+                    To <strong>move DFMS from another server</strong>, choose <em>Restore a backup</em> instead: pick a
+                    backup already in <code class="inline">writable/backups</code> or upload the <code class="inline">.sql</code>
+                    file made under <a href="#backup-restore">Backup &amp; restore</a> on the old server. A file larger than
+                    the upload limit shown can be copied into <code class="inline">writable/backups</code> with FTP or the
+                    file manager. Optionally paste the old server's <code class="inline">encryption.key</code> and
+                    <code class="inline">LICENSE_TOKEN_SECRET</code> from its <code class="inline">.env</code> so the license
+                    keeps working; without them, activate the license again after installing. The backup's farms, users and
+                    data are loaded and brought up to this version; sign in with an account from the backup.<br>
+                    The license server needs no input: the installer writes the built-in settings
+                    (<code class="inline">https://license.shuddha.co.in/api/v1</code>, product code
+                    <code class="inline">CI4_APP_DFMS</code>, support <code class="inline">info@shuddha.co.in</code>)
+                    to <code class="inline">.env</code>.
+                </div></div>
+                <div class="step"><span class="step-num">4</span><div>
+                    <strong>Install</strong><br>
+                    Review the summary and press <em>Install</em>. It takes up to a minute; do not close the page.
+                    If it stops with an error, fix the cause and press <em>Install</em> again: finished steps are skipped.
+                </div></div>
+                <div class="step"><span class="step-num">5</span><div>
+                    <strong>Finish</strong><br>
+                    The installer lists what it did, writes <code class="inline">writable/installed.lock</code> and
+                    locks itself. Then:
+                    <ol class="mb-0">
+                        <li>Rename <code class="inline">public/installer</code> to
+                            <code class="inline">public/installer_off</code> (or delete it).</li>
+                        <li>Press <em>Activate the license</em> and enter the license key you received. Until the license
+                            is active, every page of the site, including sign-in, opens <code class="inline">/activate</code>.</li>
+                        <li>Then sign in at <code class="inline">/login</code> with the Super Administrator email.</li>
+                        <li>Schedule the daily backup and reminders (see <a href="#operations">Scheduled jobs &amp; backup</a>).</li>
+                        <li>Keep a safe copy of <code class="inline">.env</code>.</li>
+                    </ol>
+                </div></div>
+
+                <h3>Upgrading an existing installation</h3>
+                <p>To upgrade, upload the new version over the old files, switch the installer on and choose the
+                    existing DFMS database in step 2. The installer detects it and only <strong>upgrades</strong>: it first
+                    writes a safety backup (<code class="inline">writable/backups/before_upgrade_&lt;date&gt;.sql</code>), then
+                    adds missing tables, permissions and settings. Farms, users and data are not changed, and step 3 only
+                    confirms the upgrade. Sign in with your existing account afterwards.</p>
+
+                <h3>What happens to an existing <code class="inline">.env</code></h3>
+                <p>The old file is kept as <code class="inline">.env.before-install-&lt;date&gt;</code> and a new one is
+                    written. Its <code class="inline">encryption.key</code>, <code class="inline">LICENSE_TOKEN_SECRET</code>
+                    and other <code class="inline">LICENSE_*</code> values are carried over. When there are none, the
+                    built-in license server settings are written and new random secrets are generated.</p>
+                <div class="callout danger">
+                    <strong>Never change <code class="inline">encryption.key</code> or
+                    <code class="inline">LICENSE_TOKEN_SECRET</code> on a live site.</strong> They decrypt the stored license
+                    key and activation token. If they change or are lost, the installation must be activated again.
+                </div>
+                <div class="callout warn mt-3">
+                    <strong>Security.</strong> While the folder is named <code class="inline">installer</code> and no
+                    lock file exists, anyone who can open the page could reinstall the site. Switch the installer off as
+                    soon as you finish. To run it again on purpose, delete
+                    <code class="inline">writable/installed.lock</code> and rename the folder back to
+                    <code class="inline">installer</code>.
+                </div>
+            </section>
+
+            <!-- Quick start -->
+            <section id="quick-start" class="card-guide section-card">
+                <h2><i class="bi bi-rocket-takeoff"></i> Quick start (command line)</h2>
+                <p>Prefer the browser? Use the <a href="#installer">web installer</a> instead. These steps assume a Linux server or WSL with PHP 8.2+, MySQL 8 (or MariaDB 10.6+),
+                    Composer and a web server whose document root points at <code class="inline">public/</code>.</p>
+
+                <div class="step"><span class="step-num">1</span><div>
+                    <strong>Install dependencies</strong><br>
+                    <code class="inline">composer install --no-dev --optimize-autoloader</code>
+                </div></div>
+                <div class="step"><span class="step-num">2</span><div>
+                    <strong>Configure the environment</strong><br>
+                    Copy <code class="inline">env</code> to <code class="inline">.env</code> and set the database,
+                    <code class="inline">app.baseURL</code> and a long random <code class="inline">app.apiSecret</code>.
+                    Use <code class="inline">database.default.hostname = 127.0.0.1</code> when MySQL is bound to IPv4 only.
+                </div></div>
+                <div class="step"><span class="step-num">3</span><div>
+                    <strong>Create the schema and seed data</strong><br>
+                    <code class="inline">php spark migrate --all</code><br>
+                    <code class="inline">php spark db:seed RolePermissionSeeder</code><br>
+                    <code class="inline">php spark db:seed InitialSetupSeeder</code>
+                </div></div>
+                <div class="step"><span class="step-num">4</span><div>
+                    <strong>(Optional) Load the realistic demo dataset</strong><br>
+                    <code class="inline">php spark db:seed DemoDataSeeder</code> — adds a second farm,
+                    ~175 animals, 45 days of milk history, customers, stock batches, journals and
+                    one login per operational role. It is idempotent and safe to re-run.
+                </div></div>
+                <div class="step"><span class="step-num">5</span><div>
+                    <strong>Activate the installation</strong><br>
+                    Open <code class="inline">/activate</code> once and enter your license key, or import an
+                    existing <code class="inline">app_license</code> row. Until a valid license is active, every page of
+                    the site, sign-in and sign-up included, opens the activation page, and the API returns HTTP 402.
+                </div></div>
+                <div class="step"><span class="step-num">6</span><div>
+                    <strong>Sign in</strong><br>
+                    Open <code class="inline">/login</code> and use a demo account below. Change the password
+                    before exposing the system to real users.
+                </div></div>
+
+                <h3>Web server document root</h3>
+                <p>Point Apache or Nginx at the <code class="inline">public/</code> directory. If the app is
+                    served from a subdirectory (for example <code class="inline">http://localhost/dfms/</code>),
+                    set <code class="inline">app.baseURL</code> to the same path with a trailing slash and
+                    enable URL rewriting (<code class="inline">mod_rewrite</code> or try_files).</p>
+            </section>
+
+            <!-- Demo accounts -->
+            <section id="demo-accounts" class="card-guide section-card">
+                <h2><i class="bi bi-person-badge"></i> Demo accounts</h2>
+                <p>All demo users share the password <code class="inline">Demo@12345</code>.
+                    The admin account is created by <code class="inline">InitialSetupSeeder</code>; the rest
+                    are created by <code class="inline">DemoDataSeeder</code>.</p>
+                <div class="table-responsive">
+                    <table class="table table-guide table-striped align-middle">
+                        <thead><tr><th>Email</th><th>Role</th><th>Typical use</th></tr></thead>
+                        <tbody>
+                            <tr><td><code class="inline">admin@dfms.test</code></td><td>Super Administrator</td><td>Full access, user and farm administration</td></tr>
+                            <tr><td><code class="inline">manager@dfms.test</code></td><td>Farm Manager</td><td>Daily operations across assigned farms</td></tr>
+                            <tr><td><code class="inline">vet@dfms.test</code></td><td>Veterinarian</td><td>Health records, treatments and vaccinations</td></tr>
+                            <tr><td><code class="inline">milk@dfms.test</code></td><td>Milk Operator</td><td>Milk production and collection entry</td></tr>
+                            <tr><td><code class="inline">store@dfms.test</code></td><td>Store Manager</td><td>Feed, inventory, purchases and stock issues</td></tr>
+                            <tr><td><code class="inline">accounts@dfms.test</code></td><td>Accountant</td><td>Journals, expenses, reconciliation and payroll</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="callout warn">
+                    <strong>Demo data warning.</strong> The demo seeder creates a second tenant
+                    (<code class="inline">FRM-002 · Riverbend Dairy</code>) and sample financial entries.
+                    Do not load <code class="inline">DemoDataSeeder</code> into a production database.
+                </div>
+            </section>
+
+            <!-- Signing in -->
+            <section id="signing-in" class="card-guide section-card">
+                <h2><i class="bi bi-box-arrow-in-right"></i> Signing in &amp; navigation</h2>
+
+                <h3>Sign in</h3>
+                <p>Enter your email address and password at <code class="inline">/login</code>. After a
+                    successful sign-in you land on the dashboard. Inactive accounts are refused; ask an
+                    administrator to re-enable the account.</p>
+
+                <h3>Change the active farm</h3>
+                <p>The farm switcher in the top bar lists every farm your account can access. Switching
+                    reloads the page with a new farm context; all lists, reports and dashboards then show
+                    only that farm. If you only have one farm, the switcher is not shown.</p>
+
+                <h3>Change language</h3>
+                <p>Use the globe menu in the top bar. English, Hindi and Bengali have full navigation,
+                    action, common, authentication and dashboard translations; other offered languages
+                    fall back to English where a translation is not yet available.</p>
+                <div class="callout">
+                    Your language choice is stored in the session. A fresh session falls back to the
+                    active farm's configured language.
+                </div>
+
+                <h3>Common screen behaviour</h3>
+                <ul>
+                    <li><strong>Filters</strong> and <strong>search</strong> are applied on the server; paging,
+                        sorting and page size are preserved in the URL.</li>
+                    <li><strong>Export</strong> on a list or report produces CSV, XLSX, PDF or a print view of
+                        the filtered rows.</li>
+                    <li><strong>Read-only resources</strong> (posted invoices, posted journals, stock ledger,
+                        milk production register and similar) cannot be edited or deleted. Use the documented
+                        workflow or a reversal instead.</li>
+                    <li><strong>Destructive actions</strong> ask for confirmation; some require the
+                        <code class="inline">delete</code> permission in addition to <code class="inline">edit</code>.</li>
+                </ul>
+            </section>
+
+            <!-- Dashboard -->
+            <section id="dashboard" class="card-guide section-card">
+                <h2><i class="bi bi-speedometer2"></i> Dashboard</h2>
+                <p>The dashboard is a live snapshot of the active farm:</p>
+                <ul>
+                    <li><strong>Total animals</strong>, milking animals and average yield per animal.</li>
+                    <li><strong>Milk today</strong> split into morning and evening sessions.</li>
+                    <li><strong>Income this month</strong> and income/expense trend charts.</li>
+                    <li><strong>Open alerts</strong> — low stock, vaccinations due, overdue invoices and IoT
+                        threshold alerts.</li>
+                    <li><strong>Quick actions</strong> — register an animal, record milk, create an invoice or
+                        open reports.</li>
+                </ul>
+                <p>Farm owners and administrators also see <strong>Farm comparison</strong>
+                    (<code class="inline">/dashboard/farm-comparison</code>) to compare revenue, production and
+                    active animals across farms they can access.</p>
+            </section>
+
+            <!-- Livestock -->
+            <section id="livestock" class="card-guide section-card">
+                <h2><i class="bi bi-heart-pulse"></i> Livestock</h2>
+
+                <h3>Masters</h3>
+                <p>Set up <strong>breeds</strong>, <strong>categories</strong> (Cow, Heifer, Bull, Calf,
+                    Bullock) and <strong>sheds</strong> before adding animals. Sheds carry a capacity and a
+                    type (milking, housing, calf) so occupancy is visible when assigning animals.</p>
+
+                <h3>Animals</h3>
+                <p>Open <code class="inline">/animals</code> to browse the herd with server-side search and
+                    filters. Each animal record holds:</p>
+                <ul>
+                    <li>A unique <strong>animal code</strong> per farm, plus optional RFID tag, QR code and name.</li>
+                    <li>Breed, category, gender, date of birth, colour and identifying marks.</li>
+                    <li>Source (born/purchased), purchase date and price, current weight.</li>
+                    <li>Status (active/sold/dead) and lifecycle stage (calf, heifer, lactating, dry, pregnant,
+                        breeding stock).</li>
+                </ul>
+
+                <h3>Weights, events and transfers</h3>
+                <ul>
+                    <li><strong>Weight records</strong> build the growth history used by livestock reports.</li>
+                    <li><strong>Lifecycle events</strong> log births, weaning, illness, sale and death with a
+                        date and notes.</li>
+                    <li><strong>Transfers</strong> close the current shed assignment and open a new one on the
+                        transfer date. The API transfer endpoint also writes the event and audit entry.</li>
+                </ul>
+
+                <h3>Selling an animal</h3>
+                <p>An animal sale records the sale price, payment method and optional customer, posts
+                    <em>Dr Cash/Bank/Receivable · Cr Animal Sales</em>, writes a lifecycle event and marks
+                    the animal <strong>sold</strong>. A sold animal cannot be sold again.</p>
+            </section>
+
+            <!-- Milk -->
+            <section id="milk" class="card-guide section-card">
+                <h2><i class="bi bi-droplet-half"></i> Milk production</h2>
+
+                <h3>Daily production</h3>
+                <ol>
+                    <li>Open <code class="inline">/milk/production</code>.</li>
+                    <li>Choose the production date and session (morning or evening).</li>
+                    <li>Enter litres for each milking animal. Empty rows are ignored; zeros are allowed for
+                        animals that produced nothing.</li>
+                    <li>Save as draft or approve. One row per farm, animal, date and session is enforced, so a
+                        duplicate entry is rejected rather than doubled.</li>
+                </ol>
+                <p>The production register (<code class="inline">/milk/production/register</code>) is a
+                    read-only, filterable history used by milk reports and dashboards.</p>
+
+                <h3>Collections</h3>
+                <p>A collection batch groups approved production rows for a date and session, so quality
+                    results and dispatch quantities can be tracked together:</p>
+                <ul>
+                    <li><strong>Allocate</strong> production rows to the batch; <strong>unallocate</strong> to
+                        correct a mistake before closing.</li>
+                    <li><strong>Measure</strong> the actual collected quantity.</li>
+                    <li><strong>Test</strong> records fat, SNF, protein, lactose, temperature, adulteration and
+                        a pass/fail outcome.</li>
+                    <li><strong>Close</strong> the batch with accepted and rejected litres and a reason. Closed
+                        batches are final.</li>
+                    <li><strong>Discard</strong> an open batch that should never have existed.</li>
+                </ul>
+
+                <h3>Deliveries and billing</h3>
+                <p>Deliveries record what left the farm for a customer or route, with route stops and
+                    quantities. <strong>Delivery billing</strong> turns uninvoiced deliveries into a sales
+                    invoice, so billing matches dispatch.</p>
+            </section>
+
+            <!-- Health -->
+            <section id="health" class="card-guide section-card">
+                <h2><i class="bi bi-bandaid"></i> Health &amp; vaccination</h2>
+
+                <h3>Treatments</h3>
+                <p>Record a treatment against an animal with diagnosis, date, veterinarian, notes and
+                    medicine lines. Medicine lines consume stock and post the veterinary expense journal.
+                    Treatment records are append-only: progress can be added, but a posted record is not
+                    edited or deleted. Use <strong>Reverse</strong> when a record was created in error.</p>
+
+                <h3>Vaccinations</h3>
+                <p>Record vaccine, dose, date and next-due date. The <strong>Vaccinations due</strong> screen
+                    (<code class="inline">/health/vaccinations/due</code>) lists animals due within the
+                    configured window (default 7 days, adjustable with the <code class="inline">days</code>
+                    parameter up to 90). The same worklist feeds dashboard alerts and scheduled reminders.</p>
+
+                <h3>Medicines</h3>
+                <p>Maintain medicine masters (name, unit, stock product, withdrawal period). Stock movements
+                    go through inventory batches so on-hand quantities stay accurate.</p>
+            </section>
+
+            <!-- Breeding -->
+            <section id="breeding" class="card-guide section-card">
+                <h2><i class="bi bi-gender-female"></i> Breeding</h2>
+                <ul>
+                    <li><strong>Heat records</strong> capture observed heat date, intensity and notes.</li>
+                    <li><strong>Insemination</strong> records the date, bull/semen reference, technician and
+                        method.</li>
+                    <li><strong>Pregnancy checks</strong> record the result, check date and expected calving
+                        date.</li>
+                    <li><strong>Calving</strong> records the calving date, calf details and outcome, and can
+                        create the calf's animal record.</li>
+                </ul>
+                <p>Breeding history is visible on the animal timeline and in the livestock reports.</p>
+            </section>
+
+            <!-- Feed -->
+            <section id="feed" class="card-guide section-card">
+                <h2><i class="bi bi-basket"></i> Feed</h2>
+                <ul>
+                    <li><strong>Feed products</strong> define what the farm buys and issues (maize, wheat bran,
+                        soybean meal, green fodder, mineral mixture).</li>
+                    <li><strong>Ration recipes</strong> and <strong>recipe items</strong> define ingredient
+                        quantities per animal group or per litre of milk.</li>
+                    <li><strong>Consumption</strong> issues feed to a shed or animal group. The issue reduces
+                        stock and posts <em>Dr Feed Expense · Cr Inventory</em>.</li>
+                    <li><strong>Ration issue</strong> issues a recipe in one step, expanding ingredients into
+                        stock movements.</li>
+                </ul>
+                <div class="callout">
+                    Feed issues are stock movements, not editable text rows. To correct an issue, post the
+                    appropriate stock return or adjustment through inventory.
+                </div>
+            </section>
+
+            <!-- Inventory -->
+            <section id="inventory" class="card-guide section-card">
+                <h2><i class="bi bi-box-seam"></i> Inventory &amp; purchases</h2>
+
+                <h3>Products and stock</h3>
+                <p>Inventory products carry an SKU, unit, reorder level and active flag. Stock is held in
+                    <strong>batches</strong> with batch number, expiry date, quantity received, quantity
+                    available and unit cost. The <strong>stock on hand</strong> screen aggregates batches per
+                    product and flags items at or below the reorder level.</p>
+
+                <h3>Opening stock and issues</h3>
+                <ul>
+                    <li><strong>Opening stock</strong> creates the first batch and posts the opening inventory
+                        value.</li>
+                    <li><strong>Issue stock</strong> consumes a batch and posts the matching expense, using
+                        FIFO by expiry date.</li>
+                    <li><strong>Stock ledger</strong> is the immutable movement history: receipts, issues,
+                        adjustments and the running balance per product.</li>
+                </ul>
+
+                <h3>Suppliers and purchase orders</h3>
+                <p>Maintain suppliers with tax number and contact details. A purchase order holds line
+                    items, quantities and rates; approve it before receiving goods, or cancel it while it is
+                    still open.</p>
+
+                <h3>Goods receipts (GRN)</h3>
+                <p>Receiving against a purchase order creates one batch per line, updates stock, and posts
+                    <em>Dr Inventory · Cr Accounts Payable</em>. Goods receipts are posted atomically and are
+                    not edited afterwards. Supplier payments are then allocated against the open bills on the
+                    <strong>Payables</strong> screen.</p>
+            </section>
+
+            <!-- Sales -->
+            <section id="sales" class="card-guide section-card">
+                <h2><i class="bi bi-receipt"></i> Sales &amp; deliveries</h2>
+
+                <h3>Customers and products</h3>
+                <p>Customers have a code, contact details, credit limit, opening balance and status. Milk
+                    products (cow milk, buffalo milk, curd, etc.) carry a unit and default rate used when
+                    invoicing.</p>
+
+                <h3>Invoices</h3>
+                <ol>
+                    <li>Open <code class="inline">/sales/invoices/create</code> and choose the customer, invoice
+                        date and due date.</li>
+                    <li>Add product lines with quantity, rate and discount. Totals and tax are calculated on
+                        the server; client-side totals are never trusted.</li>
+                    <li>Save. The invoice posts <em>Dr Accounts Receivable · Cr Milk Sales</em> (plus tax
+                        lines), updates customer balance and appears in receivables.</li>
+                </ol>
+                <p>Posted invoices cannot be edited or deleted. If a mistake was made, cancel the invoice and
+                    issue a corrected one.</p>
+
+                <h3>Customer receipts</h3>
+                <p>Record a payment with date, amount, method and reference, then allocate it to one or more
+                    open invoices. Unallocated amounts stay as a customer advance. A receipt posts
+                    <em>Dr Cash/Bank · Cr Accounts Receivable</em> and can be cancelled if entered in error.</p>
+
+                <h3>Routes, stops and subscriptions</h3>
+                <p>Routes group customers for delivery; route stops order them. Subscriptions describe
+                    recurring daily or alternate-day quantities for a customer, which helps build delivery
+                    sheets and recurring invoices.</p>
+            </section>
+
+            <!-- Finance -->
+            <section id="finance" class="card-guide section-card">
+                <h2><i class="bi bi-cash-coin"></i> Finance &amp; accounting</h2>
+
+                <h3>Chart of accounts</h3>
+                <p>Each farm has its own chart of accounts grouped into asset, liability, equity, income,
+                    cost of sales and expense. The standard account codes used by automatic postings include
+                    <code class="inline">1000</code> cash, <code class="inline">1010</code> bank,
+                    <code class="inline">1100</code> receivable, <code class="inline">1200</code> inventory,
+                    <code class="inline">2000</code> payable, <code class="inline">4000</code> milk sales,
+                    <code class="inline">4100</code> animal sales and the expense accounts for feed,
+                    veterinary care and salaries.</p>
+
+                <h3>Manual journals</h3>
+                <ol>
+                    <li>Create a draft at <code class="inline">/finance/journals/create</code>: date, description
+                        and at least two lines with a debit or credit amount. Debits must equal credits.</li>
+                    <li><strong>Post</strong> the draft. Posting checks the accounting period is open and locks
+                        the entry.</li>
+                    <li>To correct a posted entry, use <strong>Reverse</strong>. This creates a new posted entry
+                        with debits and credits swapped and marks the original reversed; both remain in the
+                        ledger.</li>
+                </ol>
+                <div class="callout danger">
+                    <strong>Posted journals are immutable.</strong> There is no edit or delete action for a
+                    posted journal. The only correction path is a reversal, which keeps a complete audit trail.
+                </div>
+
+                <h3>Cash, bank, expenses and budgets</h3>
+                <p>Cash and bank accounts show their running balance from posted journals. Expenses and
+                    budgets are ordinary records tied to accounts so reports can compare actual and budget.
+                    Bank reconciliation matches statement lines against posted cash/bank movements and lets
+                    you reconcile or discard a statement.</p>
+
+                <h3>Financial reports</h3>
+                <ul>
+                    <li><strong>Trial balance</strong> — debit and credit totals per account.</li>
+                    <li><strong>Profit &amp; loss</strong> — income less cost of sales and expenses for a date
+                        range.</li>
+                    <li><strong>Balance sheet</strong> — assets, liabilities and equity as of a date.</li>
+                </ul>
+                <p>All reports are farm-scoped and respect the selected date range.</p>
+            </section>
+
+            <!-- Employees -->
+            <section id="employees" class="card-guide section-card">
+                <h2><i class="bi bi-person-vcard"></i> Employees &amp; payroll</h2>
+
+                <h3>Employees and attendance</h3>
+                <p>Employee records hold a code, name, designation, joining date, employment status, salary
+                    type (monthly/daily) and basic salary. Attendance records mark presence, absence, leave and
+                    overtime per employee and date.</p>
+
+                <h3>Payroll runs</h3>
+                <ol>
+                    <li>Create a payroll run for a month. DFMS generates one item per active employee with
+                        basic pay, allowances and deductions.</li>
+                    <li>Review and adjust items while the run is a draft.</li>
+                    <li><strong>Approve</strong> the run to freeze items.</li>
+                    <li><strong>Post</strong> the run to create the salary accrual journal
+                        (<em>Dr Salaries and Wages · Cr Salaries Payable</em>).</li>
+                    <li><strong>Pay</strong> the run to post the payment journal and close it.</li>
+                </ol>
+                <p>A payroll run can be discarded only while it is still a draft. Posted runs are corrected by
+                    reversal journals.</p>
+            </section>
+
+            <!-- IoT -->
+            <section id="iot" class="card-guide section-card">
+                <h2><i class="bi bi-broadcast"></i> IoT devices</h2>
+
+                <h3>Register a device</h3>
+                <p>Open <code class="inline">/iot/devices/create</code> and choose a unique device code, name,
+                    type (environment, milk tank, animal collar, etc.) and status. DFMS shows the generated
+                    secret once; store it in the device firmware. You can rotate the secret later from the
+                    device screen.</p>
+
+                <h3>Readings and alerts</h3>
+                <p>Devices post readings to <code class="inline">POST /api/v1/iot/ingest</code>. Each reading
+                    stores the metric, value, recorded time and whether it breached a threshold. Threshold
+                    breaches create notifications and dashboard alerts; the device's
+                    <code class="inline">last_seen_at</code> is updated so offline devices are visible.</p>
+                <p>Idempotency is built in: re-sending the same device, metric and recorded time returns the
+                    original reading and does not create a duplicate row.</p>
+            </section>
+
+            <!-- Reports -->
+            <section id="reports" class="card-guide section-card">
+                <h2><i class="bi bi-graph-up"></i> Reports &amp; exports</h2>
+                <p>Reports are available at <code class="inline">/reports</code> and as dedicated routes.
+                    Every report except Livestock has a <strong>Date range</strong> filter (from / to). It
+                    defaults to the first day of the current month through today. If you enter the dates in
+                    reverse order, DFMS swaps them.</p>
+                <div class="table-responsive">
+                    <table class="table table-guide table-striped">
+                        <thead><tr><th>Report</th><th>What it answers</th><th>Date range applies to</th></tr></thead>
+                        <tbody>
+                            <tr><td>Milk</td><td>Production by day, animal, session; yield per animal and trends.</td><td>Production date</td></tr>
+                            <tr><td>Livestock</td><td>Herd composition, lifecycle stages, weights and transfers.</td><td>Not filtered (current herd snapshot)</td></tr>
+                            <tr><td>Health</td><td>Treatments, medicine use, vaccination coverage and due work.</td><td>Health record date</td></tr>
+                            <tr><td>Feed</td><td>Feed consumption and cost by product, shed or period.</td><td>Consumption date</td></tr>
+                            <tr><td>Inventory</td><td>Stock movement per active product: opening balance, stock in, stock out,
+                                closing balance and reorder level. The summary counts products at or below their reorder level.</td>
+                                <td>Stock transaction date. Opening = net movement before <em>from</em>; closing = opening + in − out at the end of <em>to</em>.</td></tr>
+                            <tr><td>Sales</td><td>Invoices, receipts, outstanding receivables and product mix.</td><td>Invoice date</td></tr>
+                            <tr><td>Finance</td><td>Trial balance, profit &amp; loss and balance sheet.</td><td>Journal entry date (balance sheet is as of <em>to</em>)</td></tr>
+                            <tr><td>Payroll</td><td>Payroll runs with gross, deductions and net pay, plus gross and net totals.</td>
+                                <td>Pay period. A run is included when its period overlaps the range.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="small text-muted">Tip: to check stock on hand today, set <em>to</em> to today's date. The
+                    closing balance then matches the current on-hand quantity.</p>
+                <p>Every table has an <strong>Export</strong> action (CSV, XLSX, PDF or print). Exports use the
+                    current filters and permission checks, so users only export rows they may view.</p>
+            </section>
+
+            <!-- Administration -->
+            <section id="administration" class="card-guide section-card">
+                <h2><i class="bi bi-shield-lock"></i> Administration &amp; security</h2>
+
+                <h3>Users</h3>
+                <p>Administrators create users, set a temporary password and assign a role per farm. A user
+                    can have different roles on different farms. Deactivating a user blocks both web and API
+                    sign-in without deleting their history.</p>
+
+                <h3>Roles &amp; permissions</h3>
+                <p>A role is a named set of permissions. Permissions are expressed as
+                    <code class="inline">&lt;module&gt;.view</code>, <code class="inline">.create</code>,
+                    <code class="inline">.edit</code>, <code class="inline">.delete</code> or a workflow
+                    permission such as <code class="inline">milk.collection.close</code> or
+                    <code class="inline">inventory.grn.post</code>. See the permission reference below.</p>
+
+                <h3>Farms</h3>
+                <p>Creating a farm provisions its settings, chart of accounts, accounting periods and default
+                    masters. Farm settings control currency, locale, timezone, alert thresholds, IoT defaults
+                    and notification preferences.</p>
+
+                <h3>Audit log</h3>
+                <p><code class="inline">/admin/audit-logs</code> records who did what, when and on which farm,
+                    including logins, API logins, document posts, reversals, transfers and device changes.
+                    Audit rows include before/after values where applicable and are never edited.</p>
+
+                <h3>Account security</h3>
+                <ul>
+                    <li>Passwords are stored with PHP's password hashing API; the plaintext is never logged.</li>
+                    <li>Browser writes are CSRF-protected. API calls use bearer tokens with a 24-hour lifetime
+                        and can be refreshed.</li>
+                    <li>User-supplied farm ids are validated against the authenticated user's active assignments
+                        on every request.</li>
+                    <li>Use HTTPS in production and rotate <code class="inline">app.apiSecret</code> if it may have
+                        leaked (this invalidates all API tokens).</li>
+                </ul>
+            </section>
+
+            <!-- API -->
+            <section id="api" class="card-guide section-card">
+                <h2><i class="bi bi-braces"></i> REST API v1</h2>
+                <p>The API is versioned under <code class="inline">/api/v1</code> and returns JSON in the shape
+                    <code class="inline">{ success, message, errors, data, meta }</code>. It accepts either a
+                    logged-in browser session or an <code class="inline">Authorization: Bearer</code> token.</p>
+
+                <h3>Authenticate</h3>
+<pre><span class="comment"># 1. Exchange credentials for a token</span>
+curl -s -X POST http://localhost/dfms/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"admin@dfms.test","password":"Demo@12345"}'
+
+<span class="comment"># Response data includes: token, token_type, expires_in, user, farms</span></pre>
+
+<pre><span class="comment"># 2. Call an endpoint</span>
+TOKEN="paste-token-here"
+curl -s http://localhost/dfms/api/v1/farms \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "X-Farm-Id: 1"</pre>
+
+                <div class="callout">
+                    <strong>Farm scope.</strong> Send <code class="inline">X-Farm-Id</code> (or
+                    <code class="inline">?farm_id=</code>) to choose a farm. Omitting it uses your default farm.
+                    A farm you are not assigned to returns <strong>403</strong>; the server never accepts an
+                    arbitrary farm id.
+                </div>
+
+                <h3>Workflow endpoints</h3>
+                <div class="table-responsive">
+                    <table class="table table-guide table-striped">
+                        <thead><tr><th>Method &amp; path</th><th>Purpose</th></tr></thead>
+                        <tbody>
+                            <tr><td><code class="inline">POST /animals/{id}/transfer</code></td><td>Move an animal to another shed, log the event.</td></tr>
+                            <tr><td><code class="inline">POST /animals/{id}/sale</code></td><td>Sell an animal and post the sale journal.</td></tr>
+                            <tr><td><code class="inline">POST /milk-productions</code></td><td>Save a date/session batch of production entries.</td></tr>
+                            <tr><td><code class="inline">POST /milk-collections</code></td><td>Create a collection batch from production rows.</td></tr>
+                            <tr><td><code class="inline">POST /milk-collections/{id}/close</code></td><td>Close with accepted/rejected litres and reason.</td></tr>
+                            <tr><td><code class="inline">POST /milk-quality-tests</code></td><td>Record a quality test against a collection.</td></tr>
+                            <tr><td><code class="inline">POST /health-records</code></td><td>Record a treatment with medicine lines.</td></tr>
+                            <tr><td><code class="inline">POST /vaccinations</code></td><td>Record a vaccination.</td></tr>
+                            <tr><td><code class="inline">GET /vaccinations/due</code></td><td>Due worklist; optional <code class="inline">days</code> (0–90).</td></tr>
+                            <tr><td><code class="inline">POST /journals</code></td><td>Create a draft journal.</td></tr>
+                            <tr><td><code class="inline">POST /journals/{id}/post</code></td><td>Post a draft journal.</td></tr>
+                            <tr><td><code class="inline">POST /journals/{id}/reverse</code></td><td>Create the posted reversal of a journal.</td></tr>
+                            <tr><td><code class="inline">GET /inventory/stock</code></td><td>On-hand quantity, batches and reorder flag per product.</td></tr>
+                            <tr><td><code class="inline">POST /goods-receipts</code></td><td>Create and post a goods receipt.</td></tr>
+                            <tr><td><code class="inline">POST /sales-invoices</code></td><td>Create and post a sales invoice.</td></tr>
+                            <tr><td><code class="inline">POST /customer-payments</code></td><td>Record a customer receipt and allocations.</td></tr>
+                            <tr><td><code class="inline">POST /farms</code></td><td>Create a farm with defaults and chart of accounts.</td></tr>
+                            <tr><td><code class="inline">GET /reports/profit-loss</code></td><td>Profit &amp; loss for a date range.</td></tr>
+                            <tr><td><code class="inline">POST /iot/ingest</code></td><td>Device reading ingestion (device credentials, not user token).</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>CRUD collections are also exposed for animals, milk, health, vaccinations, breeding,
+                    pregnancy, calving, feed, inventory, purchases, sales, finance, employees, payroll and IoT
+                    devices. List endpoints support <code class="inline">page</code>, <code class="inline">per_page</code>,
+                    an allow-listed <code class="inline">sort</code>/<code class="inline">direction</code>, and documented
+                    filters.</p>
+
+                <h3>Journal workflow example</h3>
+<pre>curl -s -X POST http://localhost/dfms/api/v1/journals \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "X-Farm-Id: 1" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "entry_date": "2026-12-09",
+    "description": "Milk route settlement",
+    "lines": [
+      {"account_id": 1, "debit": "4850.00", "credit": ""},
+      {"account_id": 13, "debit": "", "credit": "4850.00"}
+    ]
+  }'</pre>
+                <p>Then <code class="inline">POST /journals/{id}/post</code> and, if needed,
+                    <code class="inline">POST /journals/{id}/reverse</code>. Amounts use two decimals; quantities
+                    use three.</p>
+
+                <h3>IoT ingestion example</h3>
+<pre>curl -s -X POST http://localhost/dfms/api/v1/iot/ingest \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "device_code": "TEST-SENSOR-1",
+    "secret": "test-secret",
+    "metric": "temperature_c",
+    "value": 38.5,
+    "recorded_at": "2026-12-09T08:30:00Z"
+  }'</pre>
+                <p>Retry the same payload with the same <code class="inline">recorded_at</code> to verify
+                    idempotency: the response marks it as a duplicate and no second reading is stored.</p>
+
+                <h3>Errors</h3>
+                <div class="table-responsive">
+                    <table class="table table-guide">
+                        <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+                        <tbody>
+                            <tr><td>400</td><td>Malformed request.</td></tr>
+                            <tr><td>401</td><td>Missing or invalid credentials/token.</td></tr>
+                            <tr><td>402</td><td>Installation is not activated.</td></tr>
+                            <tr><td>403</td><td>No access to this farm or permission denied.</td></tr>
+                            <tr><td>404</td><td>Record not found in the selected farm.</td></tr>
+                            <tr><td>409</td><td>Document is already posted or in a conflicting state.</td></tr>
+                            <tr><td>422</td><td>Validation or business-rule failure (unbalanced journal, duplicate entry, closed period, etc.).</td></tr>
+                            <tr><td>500</td><td>Unexpected server error; check the application log.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Backup & restore -->
+            <section id="backup-restore" class="card-guide section-card">
+                <h2><i class="bi bi-database-down"></i> Backup &amp; restore</h2>
+                <p>Open <strong>Administration › Backup &amp; restore</strong> (<code class="inline">/admin/backups</code>),
+                    also linked from Settings. A backup is a full copy of the database (every farm, table and row) saved as a
+                    <code class="inline">.sql</code> file in <code class="inline">writable/backups</code>. That folder is not
+                    reachable from the web. Uploaded documents in <code class="inline">writable/uploads</code> are not part of
+                    the database backup; copy that folder separately.</p>
+
+                <div class="table-responsive">
+                    <table class="table table-guide table-striped">
+                        <thead><tr><th>Action</th><th>Who</th><th>What it does</th></tr></thead>
+                        <tbody>
+                            <tr><td>Create backup now</td><td><code class="inline">settings.manage</code></td><td>Writes <code class="inline">dfms_backup_&lt;date&gt;.sql</code> immediately.</td></tr>
+                            <tr><td>Download</td><td><code class="inline">settings.manage</code></td><td>Saves the file to your computer: keep copies off the server.</td></tr>
+                            <tr><td>Upload a backup</td><td><code class="inline">settings.manage</code></td><td>Adds a <code class="inline">.sql</code> file so it can be restored. Files that are not DFMS backups are rejected.</td></tr>
+                            <tr><td>Delete</td><td><code class="inline">settings.manage</code></td><td>Removes a backup file.</td></tr>
+                            <tr><td>Restore</td><td>Super Administrator only</td><td>Replaces <strong>all</strong> data with the backup. Type <code class="inline">RESTORE</code> to confirm.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>File types</h3>
+                <ul>
+                    <li><code class="inline">dfms_backup_*</code> — made with <em>Create backup now</em>.</li>
+                    <li><code class="inline">auto_backup_*</code> — made by the daily <code class="inline">php spark dfms:backup</code>; only the newest 14 are kept.</li>
+                    <li><code class="inline">before_restore_*</code> — the safety copy taken automatically just before a restore.</li>
+                    <li><code class="inline">before_upgrade_*</code> — the safety copy taken by the installer before an upgrade.</li>
+                    <li><code class="inline">uploaded_*</code> — files you uploaded.</li>
+                </ul>
+
+                <h3>Restoring</h3>
+                <ol>
+                    <li>Choose the backup and press <em>Restore</em>, then type <code class="inline">RESTORE</code>.</li>
+                    <li>DFMS first writes a <code class="inline">before_restore_*</code> safety backup, then loads the file.
+                        Everything (farms, users, passwords, settings) becomes what it was when the backup was made.</li>
+                    <li>If the restore stops with an error, the message names the safety backup. Restore that file to go back.</li>
+                    <li>If your own login did not exist yet when the backup was made, you are signed out; sign in with an
+                        account from the backup.</li>
+                </ol>
+                <div class="callout warn">
+                    <strong>Moving to a new server?</strong> Download a backup here, then use <em>Restore a backup</em> in the
+                    <a href="#installer">web installer</a> on the new server. Bring the old <code class="inline">.env</code>
+                    values <code class="inline">encryption.key</code> and <code class="inline">LICENSE_TOKEN_SECRET</code>
+                    too, or activate the license again afterwards.
+                </div>
+            </section>
+
+            <!-- Operations -->
+            <section id="operations" class="card-guide section-card">
+                <h2><i class="bi bi-clock-history"></i> Scheduled jobs &amp; backup</h2>
+
+                <h3>Reminders</h3>
+                <p>The reminder command creates notifications for vaccinations due, low stock and other
+                    configured alerts. Schedule it once a day, for example with cron:</p>
+<pre><span class="comment"># Every day at 06:00</span>
+0 6 * * * cd /var/www/html/dfms && php spark dfms:reminders &gt;&gt; writable/logs/reminders.log 2&gt;&amp;1</pre>
+                <p>Reminders are deduplicated, so running the command twice in a day does not duplicate
+                    notifications.</p>
+
+                <h3>Backup</h3>
+                <p>Schedule the automatic database backup once a day. It writes
+                    <code class="inline">writable/backups/auto_backup_&lt;date&gt;.sql</code> and keeps the newest 14
+                    (change with <code class="inline">--keep</code>):</p>
+<pre><span class="comment"># Every day at 02:00</span>
+0 2 * * * cd /var/www/html/dfms && php spark dfms:backup &gt;&gt; writable/logs/backup.log 2&gt;&amp;1</pre>
+                <p>Backups on the same server do not survive a disk failure: download one regularly from
+                    <a href="#backup-restore">Backup &amp; restore</a>, or copy <code class="inline">writable/backups</code>
+                    and <code class="inline">writable/uploads</code> to another machine.</p>
+                <p>Also keep a copy of <code class="inline">.env</code> somewhere safe: without its
+                    <code class="inline">encryption.key</code> and <code class="inline">LICENSE_TOKEN_SECRET</code> a restored
+                    database cannot read the stored license.</p>
+                <p>Test a restore into a separate database at least once a quarter. See
+                    <code class="inline">docs/OPERATIONS.md</code> for the full backup, restore and upgrade checklist.</p>
+
+                <h3>Logs</h3>
+                <p>Application logs are written under <code class="inline">writable/logs/</code>. Set
+                    <code class="inline">CI_ENVIRONMENT = production</code> on live servers and keep
+                    <code class="inline">display_errors</code> off.</p>
+            </section>
+
+            <!-- Troubleshooting -->
+            <section id="troubleshooting" class="card-guide section-card">
+                <h2><i class="bi bi-tools"></i> Troubleshooting</h2>
+
+                <h3>“HTTP 402” or the activation screen keeps returning</h3>
+                <p>The installation has no active license, or the stored license is expired/for another
+                    domain. Open <code class="inline">/activate</code>, check the domain, and re-activate. API
+                    clients receive 402 until the license is valid.</p>
+
+                <h3>The installer shows “Not Found” or “Already installed”</h3>
+                <p>“Not Found” means the folder is not named <code class="inline">public/installer</code>; rename it.
+                    “Already installed” means <code class="inline">writable/installed.lock</code> exists; delete it only if
+                    you really mean to run the installer again.</p>
+
+                <h3>The installer refuses the database</h3>
+                <p>The database holds tables that do not belong to DFMS. Choose an empty database for a new installation,
+                    or the existing DFMS database to upgrade. For “Cannot connect”, check the host, port, user and password,
+                    and try <code class="inline">127.0.0.1</code> instead of <code class="inline">localhost</code>.</p>
+
+                <h3>The installer stops with an error</h3>
+                <p>Read the message (it names the file and line), fix the cause, for example folder permissions or
+                    database rights, and press <em>Install</em> again. Steps already finished are skipped.</p>
+
+                <h3>“403” when choosing a farm</h3>
+                <p>The selected farm is not in your active assignments. Ask an administrator to grant access,
+                    or pick another farm from the switcher.</p>
+
+                <h3>“No such table” or database errors after an update</h3>
+                <p>Run <code class="inline">php spark migrate --all</code>. Verify the database name, user,
+                    password and port in <code class="inline">.env</code>. If MySQL is IPv4-only, use
+                    <code class="inline">127.0.0.1</code> instead of <code class="inline">localhost</code>.</p>
+
+                <h3>Cannot post a journal</h3>
+                <ul>
+                    <li>Debits must equal credits.</li>
+                    <li>The entry date must fall inside an open accounting period.</li>
+                    <li>Both accounts must be active and belong to the selected farm.</li>
+                    <li>A posted journal cannot be posted again; reverse it instead.</li>
+                </ul>
+
+                <h3>Duplicate milk entry</h3>
+                <p>DFMS allows one production row per farm, animal, date and session. Edit the existing row
+                    instead of adding another, or use the collection measurement to record a corrected total.</p>
+
+                <h3>Translation still shows English</h3>
+                <p>Only translated keys override English; untranslated keys intentionally fall back. Navigation,
+                    actions, common labels, authentication and dashboard strings are translated in Hindi and
+                    Bengali. Clear the session or switch language again after deploying updated language files.</p>
+
+                <h3>API token rejected</h3>
+                <p>Tokens expire after 24 hours. Sign in again or call
+                    <code class="inline">POST /api/v1/auth/refresh</code> with a valid token. If
+                    <code class="inline">app.apiSecret</code> was changed, all existing tokens are invalid.</p>
+            </section>
+
+            <!-- Permissions -->
+            <section id="permissions" class="card-guide section-card">
+                <h2><i class="bi bi-key"></i> Permission reference</h2>
+                <p>Permissions follow the pattern <code class="inline">&lt;module&gt;.&lt;action&gt;</code>.
+                    A role can also hold <code class="inline">&lt;module&gt;.manage</code>, which grants all
+                    actions in that module. The seeded roles map roughly as follows:</p>
+                <div class="table-responsive">
+                    <table class="table table-guide table-striped">
+                        <thead><tr><th>Role</th><th>Typical permissions</th></tr></thead>
+                        <tbody>
+                            <tr><td>Super Administrator</td><td>Everything, including farms, users, roles and settings.</td></tr>
+                            <tr><td>Farm Owner</td><td>All farm modules and reports; manage farm-level settings.</td></tr>
+                            <tr><td>Farm Manager</td><td>Operational view/create/edit across livestock, milk, health, breeding, feed, inventory and sales; reports.</td></tr>
+                            <tr><td>Veterinarian</td><td>Health and vaccination view/create, medicine use, health reports.</td></tr>
+                            <tr><td>Milk Operator</td><td>Milk production and collection entry; view animals.</td></tr>
+                            <tr><td>Store Manager</td><td>Feed and inventory view/create/edit, purchases, goods receipts, stock issues.</td></tr>
+                            <tr><td>Accountant</td><td>Finance view/create/post/reverse, sales receipts, payroll, reconciliation and financial reports.</td></tr>
+                            <tr><td>Employee</td><td>Limited self-service views (dashboard, own attendance).</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="callout">
+                    Administrators should grant the smallest permission set needed. Workflow permissions
+                    (for example <code class="inline">inventory.grn.post</code>,
+                    <code class="inline">milk.collection.close</code>, <code class="inline">sales.discount.approve</code>)
+                    are separate from ordinary edit rights on purpose.
+                </div>
+
+                <h3>Data rules worth remembering</h3>
+                <ul>
+                    <li>Money is stored with two decimals; quantities with three.</li>
+                    <li>Every farm-owned query is scoped by <code class="inline">farm_id</code>.</li>
+                    <li>Posted financial documents cannot be edited or deleted.</li>
+                    <li>Stock changes always produce a ledger movement.</li>
+                    <li>Client-supplied totals, farm ids and statuses are re-validated on the server.</li>
+                </ul>
+            </section>
+
+            <footer class="guide-footer">
+                <div class="d-flex flex-wrap justify-content-between gap-2">
+                    <span>Dairy Farm Management System · User Guide v1.0</span>
+                    <span>Also available as <code class="inline">docs/USER_GUIDE.md</code> and <code class="inline">docs/OPERATIONS.md</code></span>
+                </div>
+            </footer>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Highlight the current section in the guide navigation.
+    (() => {
+        const links = Array.from(document.querySelectorAll('.guide-nav .nav-link'));
+        const sections = links
+            .map((link) => document.querySelector(link.getAttribute('href')))
+            .filter(Boolean);
+
+        if (sections.length === 0 || !('IntersectionObserver' in window)) {
+            return;
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+                links.forEach((link) => link.classList.toggle(
+                    'active',
+                    link.getAttribute('href') === '#' + entry.target.id
+                ));
+            });
+        }, { rootMargin: '-20% 0px -70% 0px' });
+
+        sections.forEach((section) => observer.observe(section));
+    })();
+</script>
+</body>
+</html>

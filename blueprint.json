@@ -1,0 +1,3600 @@
+{
+  "project": {
+    "name": "Dairy Farm Management System",
+    "short_name": "DFMS",
+    "version": "1.0.0",
+    "configuration": {
+      "farm_size": "enterprise",
+      "platform": "web",
+      "business_model": "single_installation_multi_farm",
+      "accounting": "full_double_entry",
+      "languages": [
+        "en",
+        "bn",
+        "hi"
+      ],
+      "modules": [
+        "livestock",
+        "milk",
+        "health",
+        "breeding",
+        "feed",
+        "inventory",
+        "sales",
+        "finance",
+        "employees",
+        "reports",
+        "iot"
+      ]
+    },
+    "purpose": "Operate multiple dairy farms from one CI4 installation with farm-level data isolation, enterprise reporting, livestock lifecycle tracking, milk operations, inventory, sales, payroll and double-entry accounting.",
+    "assumptions": {
+      "currency_default": "INR",
+      "timezone_default": "Asia/Kolkata",
+      "date_storage": "Store timestamps in UTC; render in configured farm timezone.",
+      "units": [
+        "litre",
+        "kg",
+        "gram",
+        "piece",
+        "dose",
+        "bag",
+        "hour",
+        "day"
+      ],
+      "multi_farm": "A user may be assigned to one or more farms. Every farm-owned transaction must carry farm_id.",
+      "accounting": "Use a double-entry general ledger. Posted journal entries are immutable; corrections use reversal entries.",
+      "iot": "IoT devices send authenticated readings to ingestion endpoints; readings do not directly alter posted financial or inventory records."
+    }
+  },
+  "technology_stack": {
+    "backend": {
+      "framework": "CodeIgniter 4",
+      "language": "PHP 8.2+",
+      "architecture": "MVC + service layer + repository/query layer",
+      "api": "Versioned REST JSON API"
+    },
+    "frontend": {
+      "css_framework": "Bootstrap 5",
+      "dom": "jQuery",
+      "javascript": "ES6 modules",
+      "charts": "Chart.js",
+      "tables": "DataTables",
+      "alerts": "SweetAlert2",
+      "icons": "Bootstrap Icons"
+    },
+    "database": {
+      "engine": "MySQL 8.0+ or compatible MariaDB",
+      "charset": "utf8mb4",
+      "storage_engine": "InnoDB"
+    },
+    "supporting": {
+      "pdf": "Dompdf",
+      "excel": "PhpSpreadsheet",
+      "queue": "Database-backed queue initially; Redis queue optional",
+      "cache": "CI4 cache with Redis optional",
+      "testing": "PHPUnit + CI4 test utilities"
+    }
+  },
+  "architecture": {
+    "patterns": [
+      "MVC",
+      "Service Layer",
+      "Form Request/Validation DTO pattern",
+      "Repository or query objects for complex reports",
+      "Domain events for notifications and integrations"
+    ],
+    "request_flow": [
+      "Route",
+      "Authentication filter",
+      "Farm-context filter",
+      "Permission filter",
+      "Controller",
+      "Request validation",
+      "Service",
+      "Model/transaction",
+      "Audit event",
+      "JSON or view response"
+    ],
+    "directory_structure": {
+      "app/": [
+        "Controllers/Web/",
+        "Controllers/Api/V1/",
+        "Controllers/Auth/",
+        "Models/",
+        "Services/",
+        "Repositories/",
+        "Entities/",
+        "Validation/",
+        "Filters/",
+        "Libraries/",
+        "Events/",
+        "Commands/",
+        "Database/Migrations/",
+        "Database/Seeds/",
+        "Language/en/",
+        "Language/bn/",
+        "Language/hi/",
+        "Views/layouts/",
+        "Views/components/",
+        "Views/dashboard/",
+        "Views/modules/"
+      ],
+      "public/assets/": [
+        "css/",
+        "js/",
+        "js/modules/",
+        "images/",
+        "vendor/"
+      ],
+      "writable/uploads/": [
+        "animals/",
+        "health/",
+        "invoices/",
+        "employees/",
+        "documents/"
+      ]
+    },
+    "coding_standards": [
+      "Use strict validation and typed service method signatures where practical.",
+      "Keep business rules out of controllers and views.",
+      "Use database transactions for multi-table writes.",
+      "Use query builder or parameterized queries; never concatenate user input into SQL.",
+      "Use soft deletes only for master/reference records where restoration is meaningful; use status/void workflows for posted transactions.",
+      "Use decimal database types for quantities and money; never use floating-point for accounting calculations.",
+      "Use server-side pagination, filtering and sorting for enterprise tables."
+    ]
+  },
+  "database_conventions": {
+    "primary_key": "BIGINT UNSIGNED AUTO_INCREMENT id",
+    "foreign_key": "BIGINT UNSIGNED with explicit indexed constraints",
+    "farm_scope": "farm_id BIGINT UNSIGNED NOT NULL on all farm-owned operational tables; nullable only for global masters or platform-level records.",
+    "timestamps": [
+      "created_at DATETIME NULL",
+      "updated_at DATETIME NULL"
+    ],
+    "soft_delete": "deleted_at DATETIME NULL only where business lifecycle permits",
+    "money": "DECIMAL(14,2)",
+    "quantity": "DECIMAL(14,3)",
+    "percentage": "DECIMAL(7,3)",
+    "codes": "Unique within farm using composite unique index (farm_id, code)",
+    "status": "Use documented VARCHAR or ENUM-like lookup values; prefer lookup/master tables when administrators need configurable values.",
+    "audit": "Record actor_user_id, action, entity_type, entity_id, before_json, after_json, ip_address and created_at in audit_logs.",
+    "tenant_safety": "All reads, updates and deletes must be constrained by authorized farm_id; never trust farm_id supplied by the browser without membership verification."
+  },
+  "database_schema": {
+    "global_tables": [
+      {
+        "name": "users",
+        "purpose": "Application identities",
+        "columns": [
+          "id PK",
+          "name VARCHAR(150)",
+          "email VARCHAR(190) UNIQUE",
+          "phone VARCHAR(30) NULL",
+          "password_hash VARCHAR(255)",
+          "status VARCHAR(20)",
+          "last_login_at DATETIME NULL",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      {
+        "name": "roles",
+        "purpose": "Global role definitions",
+        "columns": [
+          "id PK",
+          "name VARCHAR(80) UNIQUE",
+          "description VARCHAR(255) NULL"
+        ]
+      },
+      {
+        "name": "permissions",
+        "purpose": "Granular permissions",
+        "columns": [
+          "id PK",
+          "permission_key VARCHAR(120) UNIQUE",
+          "module VARCHAR(60)",
+          "description VARCHAR(255) NULL"
+        ]
+      },
+      {
+        "name": "role_permissions",
+        "purpose": "Role-to-permission mapping",
+        "columns": [
+          "id PK",
+          "role_id FK roles.id",
+          "permission_id FK permissions.id",
+          "UNIQUE(role_id,permission_id)"
+        ]
+      },
+      {
+        "name": "farms",
+        "purpose": "Farm master",
+        "columns": [
+          "id PK",
+          "farm_code VARCHAR(40) UNIQUE",
+          "name VARCHAR(180)",
+          "legal_name VARCHAR(180) NULL",
+          "phone VARCHAR(30) NULL",
+          "email VARCHAR(190) NULL",
+          "address TEXT NULL",
+          "city VARCHAR(100) NULL",
+          "state VARCHAR(100) NULL",
+          "country VARCHAR(100) DEFAULT India",
+          "postal_code VARCHAR(20) NULL",
+          "timezone VARCHAR(60) DEFAULT Asia/Kolkata",
+          "currency CHAR(3) DEFAULT INR",
+          "locale VARCHAR(10) DEFAULT en",
+          "status VARCHAR(20)",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      {
+        "name": "farm_user_access",
+        "purpose": "Users assigned to farms",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "user_id FK users.id",
+          "role_id FK roles.id",
+          "is_default BOOLEAN DEFAULT 0",
+          "status VARCHAR(20)",
+          "UNIQUE(farm_id,user_id)"
+        ]
+      },
+      {
+        "name": "farm_settings",
+        "purpose": "Farm-specific settings",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id UNIQUE",
+          "settings_json JSON",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      {
+        "name": "audit_logs",
+        "purpose": "Immutable activity audit trail",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id NULL",
+          "actor_user_id FK users.id NULL",
+          "action VARCHAR(40)",
+          "entity_type VARCHAR(100)",
+          "entity_id BIGINT NULL",
+          "before_json JSON NULL",
+          "after_json JSON NULL",
+          "ip_address VARCHAR(45) NULL",
+          "user_agent VARCHAR(500) NULL",
+          "created_at"
+        ]
+      },
+      {
+        "name": "attachments",
+        "purpose": "File metadata",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "entity_type VARCHAR(100)",
+          "entity_id BIGINT",
+          "disk VARCHAR(30)",
+          "file_path VARCHAR(500)",
+          "original_name VARCHAR(255)",
+          "mime_type VARCHAR(120)",
+          "file_size BIGINT",
+          "uploaded_by FK users.id",
+          "created_at"
+        ]
+      },
+      {
+        "name": "notifications",
+        "purpose": "In-app notifications",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "user_id FK users.id NULL",
+          "type VARCHAR(80)",
+          "title VARCHAR(180)",
+          "message TEXT",
+          "data_json JSON NULL",
+          "read_at DATETIME NULL",
+          "created_at"
+        ]
+      },
+      {
+        "name": "notification_templates",
+        "purpose": "Localized notification templates",
+        "columns": [
+          "id PK",
+          "template_key VARCHAR(100)",
+          "locale VARCHAR(10)",
+          "channel VARCHAR(30)",
+          "subject VARCHAR(180) NULL",
+          "body TEXT",
+          "UNIQUE(template_key,locale,channel)"
+        ]
+      },
+      {
+        "name": "system_settings",
+        "purpose": "Installation-wide configuration",
+        "columns": [
+          "id PK",
+          "setting_key VARCHAR(120) UNIQUE",
+          "setting_value TEXT NULL",
+          "is_secret BOOLEAN DEFAULT 0",
+          "updated_at"
+        ]
+      }
+    ],
+    "livestock_tables": [
+      {
+        "name": "animal_breeds",
+        "purpose": "Breed master",
+        "columns": [
+          "id PK",
+          "name VARCHAR(100) UNIQUE",
+          "species VARCHAR(40) DEFAULT cattle",
+          "description TEXT NULL",
+          "is_active BOOLEAN"
+        ]
+      },
+      {
+        "name": "animal_categories",
+        "purpose": "Animal class master",
+        "columns": [
+          "id PK",
+          "name VARCHAR(80) UNIQUE",
+          "description VARCHAR(255) NULL"
+        ]
+      },
+      {
+        "name": "animals",
+        "purpose": "Animal registry",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "animal_code VARCHAR(50)",
+          "rfid_tag VARCHAR(100) NULL",
+          "qr_code VARCHAR(150) NULL",
+          "name VARCHAR(120) NULL",
+          "breed_id FK animal_breeds.id",
+          "category_id FK animal_categories.id",
+          "gender VARCHAR(15)",
+          "date_of_birth DATE NULL",
+          "mother_id FK animals.id NULL",
+          "father_id FK animals.id NULL",
+          "color VARCHAR(80) NULL",
+          "identifying_marks TEXT NULL",
+          "source VARCHAR(30)",
+          "purchase_date DATE NULL",
+          "purchase_price DECIMAL(14,2) NULL",
+          "current_weight DECIMAL(14,3) NULL",
+          "status VARCHAR(30)",
+          "lifecycle_stage VARCHAR(30)",
+          "notes TEXT NULL",
+          "created_at",
+          "updated_at",
+          "UNIQUE(farm_id,animal_code)",
+          "UNIQUE(farm_id,rfid_tag)"
+        ]
+      },
+      {
+        "name": "animal_weights",
+        "purpose": "Weight history",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "animal_id FK animals.id",
+          "measured_at DATETIME",
+          "weight DECIMAL(14,3)",
+          "unit VARCHAR(15) DEFAULT kg",
+          "notes TEXT NULL",
+          "recorded_by FK users.id"
+        ]
+      },
+      {
+        "name": "animal_events",
+        "purpose": "General lifecycle events",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "animal_id FK animals.id",
+          "event_type VARCHAR(50)",
+          "event_date DATE",
+          "description TEXT NULL",
+          "metadata_json JSON NULL",
+          "created_by FK users.id"
+        ]
+      },
+      {
+        "name": "animal_photos",
+        "purpose": "Animal image records",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "animal_id FK animals.id",
+          "attachment_id FK attachments.id",
+          "is_primary BOOLEAN DEFAULT 0"
+        ]
+      },
+      {
+        "name": "animal_purchases",
+        "purpose": "Animal purchase details",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "animal_id FK animals.id",
+          "supplier_id FK suppliers.id NULL",
+          "purchase_date DATE",
+          "purchase_price DECIMAL(14,2)",
+          "transport_cost DECIMAL(14,2) DEFAULT 0",
+          "document_no VARCHAR(80) NULL"
+        ]
+      },
+      {
+        "name": "animal_transfers",
+        "purpose": "Movement between sheds or farms",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "animal_id FK animals.id",
+          "from_shed_id FK sheds.id NULL",
+          "to_shed_id FK sheds.id NULL",
+          "transfer_date DATETIME",
+          "reason VARCHAR(255) NULL",
+          "approved_by FK users.id NULL"
+        ]
+      },
+      {
+        "name": "animal_sales",
+        "purpose": "Animal sale transaction",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "animal_id FK animals.id",
+          "customer_id FK customers.id NULL",
+          "sale_date DATE",
+          "sale_price DECIMAL(14,2)",
+          "status VARCHAR(20)",
+          "journal_entry_id FK journal_entries.id NULL"
+        ]
+      },
+      {
+        "name": "animal_deaths",
+        "purpose": "Animal mortality register",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "animal_id FK animals.id UNIQUE",
+          "death_date DATE",
+          "cause VARCHAR(180) NULL",
+          "veterinarian_id FK employees.id NULL",
+          "notes TEXT NULL"
+        ]
+      }
+    ],
+    "milk_tables": [
+      {
+        "name": "milk_productions",
+        "purpose": "Animal/session milk yield",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "animal_id FK animals.id",
+          "production_date DATE",
+          "session VARCHAR(15)",
+          "quantity_litre DECIMAL(14,3)",
+          "recorded_at DATETIME",
+          "recorded_by FK users.id",
+          "status VARCHAR(20)",
+          "notes TEXT NULL",
+          "UNIQUE(farm_id,animal_id,production_date,session)"
+        ]
+      },
+      {
+        "name": "milk_quality_tests",
+        "purpose": "Milk quality results",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "production_id FK milk_productions.id NULL",
+          "collection_id FK milk_collections.id NULL",
+          "tested_at DATETIME",
+          "fat_percent DECIMAL(7,3) NULL",
+          "snf_percent DECIMAL(7,3) NULL",
+          "temperature_c DECIMAL(7,3) NULL",
+          "acidity DECIMAL(7,3) NULL",
+          "adulteration_status VARCHAR(20) NULL",
+          "result VARCHAR(20)",
+          "tested_by FK users.id"
+        ]
+      },
+      {
+        "name": "milk_collections",
+        "purpose": "Pooled milk batches",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "collection_code VARCHAR(50)",
+          "collection_date DATE",
+          "session VARCHAR(15)",
+          "total_quantity_litre DECIMAL(14,3)",
+          "accepted_quantity_litre DECIMAL(14,3)",
+          "rejected_quantity_litre DECIMAL(14,3)",
+          "status VARCHAR(20)",
+          "created_by FK users.id",
+          "UNIQUE(farm_id,collection_code)"
+        ]
+      },
+      {
+        "name": "milk_collection_items",
+        "purpose": "Production allocation to collection",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "collection_id FK milk_collections.id",
+          "production_id FK milk_productions.id",
+          "quantity_litre DECIMAL(14,3)"
+        ]
+      },
+      {
+        "name": "milk_rejections",
+        "purpose": "Rejected milk register",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "collection_id FK milk_collections.id",
+          "quantity_litre DECIMAL(14,3)",
+          "reason VARCHAR(255)",
+          "rejected_at DATETIME",
+          "approved_by FK users.id NULL"
+        ]
+      }
+    ],
+    "health_breeding_tables": [
+      {
+        "name": "vaccines",
+        "purpose": "Vaccine master",
+        "columns": [
+          "id PK",
+          "name VARCHAR(150)",
+          "manufacturer VARCHAR(150) NULL",
+          "recommended_interval_days INT NULL",
+          "is_active BOOLEAN"
+        ]
+      },
+      {
+        "name": "vaccination_records",
+        "purpose": "Animal vaccination history",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "animal_id FK animals.id",
+          "vaccine_id FK vaccines.id",
+          "administered_at DATE",
+          "batch_no VARCHAR(80) NULL",
+          "dose VARCHAR(80) NULL",
+          "next_due_date DATE NULL",
+          "administered_by FK employees.id NULL",
+          "status VARCHAR(20)"
+        ]
+      },
+      {
+        "name": "health_records",
+        "purpose": "Diagnosis and treatment",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "animal_id FK animals.id",
+          "record_date DATE",
+          "record_type VARCHAR(30)",
+          "symptoms TEXT NULL",
+          "diagnosis TEXT NULL",
+          "treatment TEXT NULL",
+          "veterinarian_id FK employees.id NULL",
+          "follow_up_date DATE NULL",
+          "status VARCHAR(20)",
+          "cost DECIMAL(14,2) DEFAULT 0"
+        ]
+      },
+      {
+        "name": "medicines",
+        "purpose": "Medicine master and stock link",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "sku VARCHAR(60)",
+          "name VARCHAR(150)",
+          "unit VARCHAR(30)",
+          "reorder_level DECIMAL(14,3) DEFAULT 0",
+          "is_active BOOLEAN",
+          "UNIQUE(farm_id,sku)"
+        ]
+      },
+      {
+        "name": "health_record_medicines",
+        "purpose": "Prescribed medicine lines",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "health_record_id FK health_records.id",
+          "medicine_id FK medicines.id",
+          "dosage VARCHAR(100)",
+          "frequency VARCHAR(100)",
+          "duration_days INT",
+          "quantity DECIMAL(14,3)"
+        ]
+      },
+      {
+        "name": "breeding_records",
+        "purpose": "Heat and insemination events",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "animal_id FK animals.id",
+          "event_date DATE",
+          "event_type VARCHAR(30)",
+          "method VARCHAR(30) NULL",
+          "bull_code VARCHAR(80) NULL",
+          "semen_batch VARCHAR(80) NULL",
+          "technician_id FK employees.id NULL",
+          "notes TEXT NULL"
+        ]
+      },
+      {
+        "name": "pregnancy_records",
+        "purpose": "Pregnancy monitoring",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "animal_id FK animals.id",
+          "breeding_record_id FK breeding_records.id NULL",
+          "diagnosis_date DATE",
+          "diagnosis_result VARCHAR(20)",
+          "expected_calving_date DATE NULL",
+          "actual_calving_date DATE NULL",
+          "status VARCHAR(20)"
+        ]
+      },
+      {
+        "name": "calving_records",
+        "purpose": "Calving outcomes",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "dam_animal_id FK animals.id",
+          "calving_date DATE",
+          "calving_outcome VARCHAR(30)",
+          "calf_animal_id FK animals.id NULL",
+          "assistance_required BOOLEAN DEFAULT 0",
+          "notes TEXT NULL"
+        ]
+      }
+    ],
+    "feed_inventory_tables": [
+      {
+        "name": "feed_categories",
+        "purpose": "Feed category master",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "name VARCHAR(100)",
+          "UNIQUE(farm_id,name)"
+        ]
+      },
+      {
+        "name": "feed_products",
+        "purpose": "Feed item master",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "sku VARCHAR(60)",
+          "name VARCHAR(150)",
+          "category_id FK feed_categories.id",
+          "unit VARCHAR(20)",
+          "standard_rate DECIMAL(14,2) DEFAULT 0",
+          "reorder_level DECIMAL(14,3) DEFAULT 0",
+          "UNIQUE(farm_id,sku)"
+        ]
+      },
+      {
+        "name": "feed_recipes",
+        "purpose": "Ration recipes",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "name VARCHAR(150)",
+          "animal_category_id FK animal_categories.id NULL",
+          "instructions TEXT NULL",
+          "is_active BOOLEAN"
+        ]
+      },
+      {
+        "name": "feed_recipe_items",
+        "purpose": "Recipe composition",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "recipe_id FK feed_recipes.id",
+          "feed_product_id FK feed_products.id",
+          "quantity_per_animal DECIMAL(14,3)",
+          "unit VARCHAR(20)"
+        ]
+      },
+      {
+        "name": "feed_consumptions",
+        "purpose": "Feed issue/consumption",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "animal_id FK animals.id NULL",
+          "shed_id FK sheds.id NULL",
+          "feed_product_id FK feed_products.id",
+          "consumption_date DATE",
+          "quantity DECIMAL(14,3)",
+          "unit_cost DECIMAL(14,2)",
+          "issued_by FK users.id"
+        ]
+      },
+      {
+        "name": "inventory_categories",
+        "purpose": "Inventory category master",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "name VARCHAR(100)",
+          "UNIQUE(farm_id,name)"
+        ]
+      },
+      {
+        "name": "inventory_products",
+        "purpose": "Stock item master",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "sku VARCHAR(60)",
+          "name VARCHAR(180)",
+          "category_id FK inventory_categories.id",
+          "unit VARCHAR(20)",
+          "track_batch BOOLEAN DEFAULT 0",
+          "reorder_level DECIMAL(14,3) DEFAULT 0",
+          "is_active BOOLEAN",
+          "UNIQUE(farm_id,sku)"
+        ]
+      },
+      {
+        "name": "inventory_batches",
+        "purpose": "Batch/expiry tracking",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "product_id FK inventory_products.id",
+          "batch_no VARCHAR(80)",
+          "expiry_date DATE NULL",
+          "quantity_received DECIMAL(14,3)",
+          "quantity_available DECIMAL(14,3)",
+          "unit_cost DECIMAL(14,2)",
+          "UNIQUE(farm_id,product_id,batch_no)"
+        ]
+      },
+      {
+        "name": "stock_transactions",
+        "purpose": "Immutable stock movement ledger",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "product_id FK inventory_products.id",
+          "batch_id FK inventory_batches.id NULL",
+          "transaction_date DATETIME",
+          "transaction_type VARCHAR(30)",
+          "quantity_in DECIMAL(14,3) DEFAULT 0",
+          "quantity_out DECIMAL(14,3) DEFAULT 0",
+          "unit_cost DECIMAL(14,2) NULL",
+          "reference_type VARCHAR(80) NULL",
+          "reference_id BIGINT NULL",
+          "created_by FK users.id"
+        ]
+      },
+      {
+        "name": "suppliers",
+        "purpose": "Supplier master",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "supplier_code VARCHAR(50)",
+          "name VARCHAR(180)",
+          "phone VARCHAR(30) NULL",
+          "email VARCHAR(190) NULL",
+          "address TEXT NULL",
+          "tax_number VARCHAR(40) NULL",
+          "status VARCHAR(20)",
+          "UNIQUE(farm_id,supplier_code)"
+        ]
+      },
+      {
+        "name": "purchase_orders",
+        "purpose": "Purchase header",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "po_number VARCHAR(50)",
+          "supplier_id FK suppliers.id",
+          "order_date DATE",
+          "expected_date DATE NULL",
+          "status VARCHAR(25)",
+          "subtotal DECIMAL(14,2)",
+          "tax_total DECIMAL(14,2)",
+          "grand_total DECIMAL(14,2)",
+          "created_by FK users.id",
+          "UNIQUE(farm_id,po_number)"
+        ]
+      },
+      {
+        "name": "purchase_order_items",
+        "purpose": "Purchase lines",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "purchase_order_id FK purchase_orders.id",
+          "product_id FK inventory_products.id",
+          "quantity DECIMAL(14,3)",
+          "received_quantity DECIMAL(14,3) DEFAULT 0",
+          "unit_rate DECIMAL(14,2)",
+          "tax_percent DECIMAL(7,3)",
+          "line_total DECIMAL(14,2)"
+        ]
+      },
+      {
+        "name": "goods_receipts",
+        "purpose": "Goods receipt header",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "grn_number VARCHAR(50)",
+          "purchase_order_id FK purchase_orders.id NULL",
+          "received_date DATE",
+          "status VARCHAR(20)",
+          "received_by FK users.id",
+          "UNIQUE(farm_id,grn_number)"
+        ]
+      },
+      {
+        "name": "goods_receipt_items",
+        "purpose": "Goods receipt lines",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "goods_receipt_id FK goods_receipts.id",
+          "product_id FK inventory_products.id",
+          "batch_id FK inventory_batches.id NULL",
+          "quantity_received DECIMAL(14,3)",
+          "unit_cost DECIMAL(14,2)"
+        ]
+      }
+    ],
+    "sales_tables": [
+      {
+        "name": "customers",
+        "purpose": "Milk and animal customers",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "customer_code VARCHAR(50)",
+          "name VARCHAR(180)",
+          "phone VARCHAR(30) NULL",
+          "email VARCHAR(190) NULL",
+          "address TEXT NULL",
+          "credit_limit DECIMAL(14,2) DEFAULT 0",
+          "opening_balance DECIMAL(14,2) DEFAULT 0",
+          "status VARCHAR(20)",
+          "UNIQUE(farm_id,customer_code)"
+        ]
+      },
+      {
+        "name": "milk_products",
+        "purpose": "Sellable milk/product definitions",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "name VARCHAR(120)",
+          "unit VARCHAR(20)",
+          "default_rate DECIMAL(14,2)",
+          "is_active BOOLEAN"
+        ]
+      },
+      {
+        "name": "sales_invoices",
+        "purpose": "Sales invoice header",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "invoice_no VARCHAR(50)",
+          "customer_id FK customers.id",
+          "invoice_date DATE",
+          "due_date DATE NULL",
+          "subtotal DECIMAL(14,2)",
+          "discount_total DECIMAL(14,2)",
+          "tax_total DECIMAL(14,2)",
+          "grand_total DECIMAL(14,2)",
+          "paid_total DECIMAL(14,2) DEFAULT 0",
+          "balance_due DECIMAL(14,2)",
+          "status VARCHAR(20)",
+          "journal_entry_id FK journal_entries.id NULL",
+          "created_by FK users.id",
+          "UNIQUE(farm_id,invoice_no)"
+        ]
+      },
+      {
+        "name": "sales_invoice_items",
+        "purpose": "Sales invoice lines",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "invoice_id FK sales_invoices.id",
+          "product_id FK milk_products.id NULL",
+          "description VARCHAR(255)",
+          "quantity DECIMAL(14,3)",
+          "unit_rate DECIMAL(14,2)",
+          "discount DECIMAL(14,2)",
+          "tax_percent DECIMAL(7,3)",
+          "line_total DECIMAL(14,2)"
+        ]
+      },
+      {
+        "name": "customer_payments",
+        "purpose": "Receipt allocation",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "customer_id FK customers.id",
+          "receipt_no VARCHAR(50)",
+          "payment_date DATE",
+          "amount DECIMAL(14,2)",
+          "payment_method VARCHAR(30)",
+          "reference_no VARCHAR(100) NULL",
+          "status VARCHAR(20)",
+          "journal_entry_id FK journal_entries.id NULL",
+          "created_by FK users.id",
+          "UNIQUE(farm_id,receipt_no)"
+        ]
+      },
+      {
+        "name": "payment_allocations",
+        "purpose": "Receipt-to-invoice allocation",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "customer_payment_id FK customer_payments.id",
+          "invoice_id FK sales_invoices.id",
+          "allocated_amount DECIMAL(14,2)"
+        ]
+      },
+      {
+        "name": "delivery_routes",
+        "purpose": "Milk delivery routes",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "name VARCHAR(120)",
+          "route_code VARCHAR(50)",
+          "is_active BOOLEAN",
+          "UNIQUE(farm_id,route_code)"
+        ]
+      },
+      {
+        "name": "delivery_stops",
+        "purpose": "Customer route stops",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "route_id FK delivery_routes.id",
+          "customer_id FK customers.id",
+          "sequence_no INT",
+          "planned_quantity DECIMAL(14,3)",
+          "UNIQUE(route_id,sequence_no)"
+        ]
+      },
+      {
+        "name": "milk_subscriptions",
+        "purpose": "Recurring customer delivery plan",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "customer_id FK customers.id",
+          "product_id FK milk_products.id",
+          "quantity_per_day DECIMAL(14,3)",
+          "start_date DATE",
+          "end_date DATE NULL",
+          "frequency VARCHAR(30)",
+          "status VARCHAR(20)"
+        ]
+      }
+    ],
+    "finance_tables": [
+      {
+        "name": "account_groups",
+        "purpose": "Chart of account groups",
+        "columns": [
+          "id PK",
+          "name VARCHAR(100)",
+          "nature VARCHAR(20)",
+          "parent_id FK account_groups.id NULL"
+        ]
+      },
+      {
+        "name": "accounts",
+        "purpose": "Chart of accounts",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "account_code VARCHAR(30)",
+          "name VARCHAR(150)",
+          "group_id FK account_groups.id",
+          "account_type VARCHAR(30)",
+          "parent_account_id FK accounts.id NULL",
+          "is_control_account BOOLEAN DEFAULT 0",
+          "is_active BOOLEAN",
+          "UNIQUE(farm_id,account_code)"
+        ]
+      },
+      {
+        "name": "fiscal_years",
+        "purpose": "Accounting periods",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "name VARCHAR(30)",
+          "start_date DATE",
+          "end_date DATE",
+          "status VARCHAR(20)",
+          "UNIQUE(farm_id,name)"
+        ]
+      },
+      {
+        "name": "accounting_periods",
+        "purpose": "Monthly period controls",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "fiscal_year_id FK fiscal_years.id",
+          "period_name VARCHAR(30)",
+          "start_date DATE",
+          "end_date DATE",
+          "status VARCHAR(20)"
+        ]
+      },
+      {
+        "name": "journal_entries",
+        "purpose": "Double-entry journal header",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "journal_no VARCHAR(50)",
+          "entry_date DATE",
+          "source_type VARCHAR(80) NULL",
+          "source_id BIGINT NULL",
+          "description VARCHAR(255)",
+          "status VARCHAR(20)",
+          "debit_total DECIMAL(14,2)",
+          "credit_total DECIMAL(14,2)",
+          "posted_at DATETIME NULL",
+          "posted_by FK users.id NULL",
+          "created_by FK users.id",
+          "UNIQUE(farm_id,journal_no)"
+        ]
+      },
+      {
+        "name": "journal_entry_lines",
+        "purpose": "Debit/credit lines",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "journal_entry_id FK journal_entries.id",
+          "account_id FK accounts.id",
+          "description VARCHAR(255) NULL",
+          "debit DECIMAL(14,2) DEFAULT 0",
+          "credit DECIMAL(14,2) DEFAULT 0",
+          "party_type VARCHAR(30) NULL",
+          "party_id BIGINT NULL"
+        ]
+      },
+      {
+        "name": "cash_bank_accounts",
+        "purpose": "Cash and bank registers",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "account_id FK accounts.id",
+          "name VARCHAR(120)",
+          "account_number_masked VARCHAR(40) NULL",
+          "bank_name VARCHAR(120) NULL",
+          "is_active BOOLEAN"
+        ]
+      },
+      {
+        "name": "expense_vouchers",
+        "purpose": "Expense voucher header",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "voucher_no VARCHAR(50)",
+          "voucher_date DATE",
+          "payee VARCHAR(180)",
+          "expense_account_id FK accounts.id",
+          "payment_account_id FK accounts.id",
+          "amount DECIMAL(14,2)",
+          "tax_amount DECIMAL(14,2) DEFAULT 0",
+          "description TEXT NULL",
+          "status VARCHAR(20)",
+          "journal_entry_id FK journal_entries.id NULL",
+          "created_by FK users.id",
+          "UNIQUE(farm_id,voucher_no)"
+        ]
+      },
+      {
+        "name": "budgets",
+        "purpose": "Annual/monthly budgets",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "fiscal_year_id FK fiscal_years.id",
+          "account_id FK accounts.id",
+          "period_month TINYINT NULL",
+          "budget_amount DECIMAL(14,2)",
+          "UNIQUE(farm_id,fiscal_year_id,account_id,period_month)"
+        ]
+      },
+      {
+        "name": "bank_reconciliations",
+        "purpose": "Bank statement reconciliation",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "cash_bank_account_id FK cash_bank_accounts.id",
+          "statement_date DATE",
+          "statement_closing_balance DECIMAL(14,2)",
+          "status VARCHAR(20)",
+          "reconciled_by FK users.id NULL"
+        ]
+      }
+    ],
+    "employee_iot_tables": [
+      {
+        "name": "employees",
+        "purpose": "Employee master",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "employee_code VARCHAR(50)",
+          "name VARCHAR(150)",
+          "phone VARCHAR(30) NULL",
+          "email VARCHAR(190) NULL",
+          "designation VARCHAR(100) NULL",
+          "joining_date DATE NULL",
+          "employment_status VARCHAR(20)",
+          "salary_type VARCHAR(20) NULL",
+          "basic_salary DECIMAL(14,2) DEFAULT 0",
+          "UNIQUE(farm_id,employee_code)"
+        ]
+      },
+      {
+        "name": "employee_attendance",
+        "purpose": "Attendance register",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "employee_id FK employees.id",
+          "attendance_date DATE",
+          "check_in DATETIME NULL",
+          "check_out DATETIME NULL",
+          "status VARCHAR(20)",
+          "remarks VARCHAR(255) NULL",
+          "UNIQUE(farm_id,employee_id,attendance_date)"
+        ]
+      },
+      {
+        "name": "payroll_runs",
+        "purpose": "Payroll period",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "period_start DATE",
+          "period_end DATE",
+          "status VARCHAR(20)",
+          "gross_total DECIMAL(14,2)",
+          "deduction_total DECIMAL(14,2)",
+          "net_total DECIMAL(14,2)",
+          "journal_entry_id FK journal_entries.id NULL"
+        ]
+      },
+      {
+        "name": "payroll_items",
+        "purpose": "Employee payroll details",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "payroll_run_id FK payroll_runs.id",
+          "employee_id FK employees.id",
+          "basic_amount DECIMAL(14,2)",
+          "allowances DECIMAL(14,2)",
+          "deductions DECIMAL(14,2)",
+          "net_amount DECIMAL(14,2)"
+        ]
+      },
+      {
+        "name": "sheds",
+        "purpose": "Farm housing units",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "shed_code VARCHAR(50)",
+          "name VARCHAR(120)",
+          "capacity INT",
+          "shed_type VARCHAR(40)",
+          "status VARCHAR(20)",
+          "UNIQUE(farm_id,shed_code)"
+        ]
+      },
+      {
+        "name": "animal_shed_assignments",
+        "purpose": "Dated shed occupancy",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "animal_id FK animals.id",
+          "shed_id FK sheds.id",
+          "start_date DATE",
+          "end_date DATE NULL"
+        ]
+      },
+      {
+        "name": "iot_devices",
+        "purpose": "Registered sensors/gateways",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "device_code VARCHAR(80)",
+          "device_type VARCHAR(50)",
+          "name VARCHAR(120)",
+          "secret_hash VARCHAR(255)",
+          "last_seen_at DATETIME NULL",
+          "status VARCHAR(20)",
+          "UNIQUE(farm_id,device_code)"
+        ]
+      },
+      {
+        "name": "iot_readings",
+        "purpose": "Time-series device readings",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "device_id FK iot_devices.id",
+          "animal_id FK animals.id NULL",
+          "metric VARCHAR(60)",
+          "value DECIMAL(18,6)",
+          "unit VARCHAR(20)",
+          "recorded_at DATETIME",
+          "received_at DATETIME",
+          "payload_json JSON NULL",
+          "INDEX(device_id,recorded_at)"
+        ]
+      },
+      {
+        "name": "iot_alerts",
+        "purpose": "Threshold and device alerts",
+        "columns": [
+          "id PK",
+          "farm_id FK farms.id",
+          "device_id FK iot_devices.id NULL",
+          "animal_id FK animals.id NULL",
+          "alert_type VARCHAR(60)",
+          "severity VARCHAR(20)",
+          "message TEXT",
+          "triggered_at DATETIME",
+          "resolved_at DATETIME NULL",
+          "status VARCHAR(20)"
+        ]
+      }
+    ],
+    "relationships": [
+      "farms 1:N farm_user_access; users 1:N farm_user_access; roles 1:N farm_user_access.",
+      "farms 1:N animals; animal_breeds 1:N animals; animals self-reference mother_id and father_id.",
+      "animals 1:N milk_productions; milk_productions 1:0..1 milk_quality_tests or 1:N tests depending on testing policy.",
+      "milk_collections 1:N milk_collection_items; milk_collection_items N:1 milk_productions.",
+      "animals 1:N health_records, vaccination_records, breeding_records, pregnancy_records and weight records.",
+      "animals 1:N calving_records as dam; calving_records may reference a calf in animals.",
+      "inventory_products 1:N inventory_batches and stock_transactions.",
+      "purchase_orders 1:N purchase_order_items; goods_receipts 1:N goods_receipt_items.",
+      "customers 1:N sales_invoices and customer_payments; sales_invoices 1:N sales_invoice_items.",
+      "journal_entries 1:N journal_entry_lines; every posted journal must balance debit_total = credit_total.",
+      "employees 1:N attendance and payroll_items; payroll_runs 1:N payroll_items.",
+      "farms 1:N sheds; animals 1:N dated animal_shed_assignments."
+    ]
+  },
+  "ci4_migrations": {
+    "strategy": "Create migrations in dependency order. Each migration should create one cohesive group of tables, indexes and foreign keys. Use Forge methods, explicit types, constraints and rollback-safe down() methods.",
+    "ordered_migrations": [
+      {
+        "file": "2026-01-01-000001_CreateUsersAndAccessTables.php",
+        "tables": [
+          "users",
+          "roles",
+          "permissions",
+          "role_permissions"
+        ]
+      },
+      {
+        "file": "2026-01-01-000002_CreateFarmsAndAuditTables.php",
+        "tables": [
+          "farms",
+          "farm_user_access",
+          "farm_settings",
+          "audit_logs",
+          "attachments",
+          "notifications",
+          "notification_templates",
+          "system_settings"
+        ]
+      },
+      {
+        "file": "2026-01-01-000003_CreateLivestockMasters.php",
+        "tables": [
+          "animal_breeds",
+          "animal_categories",
+          "sheds"
+        ]
+      },
+      {
+        "file": "2026-01-01-000004_CreateAnimals.php",
+        "tables": [
+          "animals",
+          "animal_weights",
+          "animal_events",
+          "animal_photos",
+          "animal_purchases",
+          "animal_transfers",
+          "animal_sales",
+          "animal_deaths",
+          "animal_shed_assignments"
+        ]
+      },
+      {
+        "file": "2026-01-01-000005_CreateMilkTables.php",
+        "tables": [
+          "milk_productions",
+          "milk_collections",
+          "milk_collection_items",
+          "milk_quality_tests",
+          "milk_rejections"
+        ]
+      },
+      {
+        "file": "2026-01-01-000006_CreateHealthAndBreedingTables.php",
+        "tables": [
+          "vaccines",
+          "vaccination_records",
+          "health_records",
+          "medicines",
+          "health_record_medicines",
+          "breeding_records",
+          "pregnancy_records",
+          "calving_records"
+        ]
+      },
+      {
+        "file": "2026-01-01-000007_CreateFeedAndInventoryTables.php",
+        "tables": [
+          "feed_categories",
+          "feed_products",
+          "feed_recipes",
+          "feed_recipe_items",
+          "feed_consumptions",
+          "inventory_categories",
+          "inventory_products",
+          "inventory_batches",
+          "stock_transactions"
+        ]
+      },
+      {
+        "file": "2026-01-01-000008_CreatePurchaseTables.php",
+        "tables": [
+          "suppliers",
+          "purchase_orders",
+          "purchase_order_items",
+          "goods_receipts",
+          "goods_receipt_items"
+        ]
+      },
+      {
+        "file": "2026-01-01-000009_CreateSalesTables.php",
+        "tables": [
+          "customers",
+          "milk_products",
+          "sales_invoices",
+          "sales_invoice_items",
+          "customer_payments",
+          "payment_allocations",
+          "delivery_routes",
+          "delivery_stops",
+          "milk_subscriptions"
+        ]
+      },
+      {
+        "file": "2026-01-01-000010_CreateFinanceTables.php",
+        "tables": [
+          "account_groups",
+          "accounts",
+          "fiscal_years",
+          "accounting_periods",
+          "journal_entries",
+          "journal_entry_lines",
+          "cash_bank_accounts",
+          "expense_vouchers",
+          "budgets",
+          "bank_reconciliations"
+        ]
+      },
+      {
+        "file": "2026-01-01-000011_CreateEmployeeTables.php",
+        "tables": [
+          "employees",
+          "employee_attendance",
+          "payroll_runs",
+          "payroll_items"
+        ]
+      },
+      {
+        "file": "2026-01-01-000012_CreateIotTables.php",
+        "tables": [
+          "iot_devices",
+          "iot_readings",
+          "iot_alerts"
+        ]
+      },
+      {
+        "file": "2026-01-01-000013_AddIndexesAndConstraints.php",
+        "tables": [
+          "all operational tables"
+        ]
+      },
+      {
+        "file": "2026-01-01-000014_AddNotificationAndWorkflowIndexes.php",
+        "tables": [
+          "notifications",
+          "audit_logs",
+          "iot_readings",
+          "milk_productions",
+          "journal_entries"
+        ]
+      }
+    ],
+    "migration_rules": [
+      "Create referenced parent tables before child tables.",
+      "Add farm_id indexes to all farm-scoped tables.",
+      "Use composite unique constraints for farm-scoped codes.",
+      "Use restrictive foreign-key deletes for posted transactions and historical records.",
+      "Use cascade only for true dependent detail rows that cannot exist independently.",
+      "Do not use cascade delete from animals to health, milk, breeding or financial history.",
+      "Use DECIMAL for all currency and measurement fields.",
+      "Add check constraints where supported and duplicate critical checks in service validation.",
+      "Keep large IoT indexes targeted; consider monthly partitioning or a time-series store only after measuring volume."
+    ],
+    "commands": [
+      "php spark migrate",
+      "php spark migrate:status",
+      "php spark migrate:rollback",
+      "php spark db:seed InitialSetupSeeder"
+    ],
+    "seeders": [
+      "RolePermissionSeeder",
+      "FarmSeeder",
+      "AnimalBreedSeeder",
+      "AnimalCategorySeeder",
+      "ChartOfAccountsSeeder",
+      "UnitSeeder",
+      "NotificationTemplateSeeder",
+      "DemoDataSeeder"
+    ]
+  },
+  "models": [
+    {
+      "name": "FarmModel",
+      "table": "farms",
+      "responsibilities": [
+        "farm CRUD",
+        "farm settings"
+      ]
+    },
+    {
+      "name": "FarmUserAccessModel",
+      "table": "farm_user_access",
+      "responsibilities": [
+        "user-farm membership",
+        "active farm authorization"
+      ]
+    },
+    {
+      "name": "AnimalModel",
+      "table": "animals",
+      "responsibilities": [
+        "animal registry",
+        "lifecycle status",
+        "farm-scoped queries"
+      ]
+    },
+    {
+      "name": "AnimalWeightModel",
+      "table": "animal_weights",
+      "responsibilities": [
+        "weight history"
+      ]
+    },
+    {
+      "name": "AnimalEventModel",
+      "table": "animal_events",
+      "responsibilities": [
+        "animal lifecycle events"
+      ]
+    },
+    {
+      "name": "MilkProductionModel",
+      "table": "milk_productions",
+      "responsibilities": [
+        "session yield",
+        "production totals"
+      ]
+    },
+    {
+      "name": "MilkCollectionModel",
+      "table": "milk_collections",
+      "responsibilities": [
+        "batch collection",
+        "accepted/rejected quantities"
+      ]
+    },
+    {
+      "name": "MilkQualityTestModel",
+      "table": "milk_quality_tests",
+      "responsibilities": [
+        "fat/SNF and quality results"
+      ]
+    },
+    {
+      "name": "HealthRecordModel",
+      "table": "health_records",
+      "responsibilities": [
+        "diagnosis and treatment history"
+      ]
+    },
+    {
+      "name": "VaccinationRecordModel",
+      "table": "vaccination_records",
+      "responsibilities": [
+        "vaccination schedule"
+      ]
+    },
+    {
+      "name": "BreedingRecordModel",
+      "table": "breeding_records",
+      "responsibilities": [
+        "heat and insemination events"
+      ]
+    },
+    {
+      "name": "PregnancyRecordModel",
+      "table": "pregnancy_records",
+      "responsibilities": [
+        "pregnancy status and due dates"
+      ]
+    },
+    {
+      "name": "FeedProductModel",
+      "table": "feed_products",
+      "responsibilities": [
+        "feed catalogue"
+      ]
+    },
+    {
+      "name": "FeedConsumptionModel",
+      "table": "feed_consumptions",
+      "responsibilities": [
+        "feed issue and cost"
+      ]
+    },
+    {
+      "name": "InventoryProductModel",
+      "table": "inventory_products",
+      "responsibilities": [
+        "stock item master"
+      ]
+    },
+    {
+      "name": "StockTransactionModel",
+      "table": "stock_transactions",
+      "responsibilities": [
+        "stock ledger"
+      ]
+    },
+    {
+      "name": "PurchaseOrderModel",
+      "table": "purchase_orders",
+      "responsibilities": [
+        "purchase workflow"
+      ]
+    },
+    {
+      "name": "CustomerModel",
+      "table": "customers",
+      "responsibilities": [
+        "customer accounts"
+      ]
+    },
+    {
+      "name": "SalesInvoiceModel",
+      "table": "sales_invoices",
+      "responsibilities": [
+        "invoice and outstanding balance"
+      ]
+    },
+    {
+      "name": "CustomerPaymentModel",
+      "table": "customer_payments",
+      "responsibilities": [
+        "receipts and allocations"
+      ]
+    },
+    {
+      "name": "AccountModel",
+      "table": "accounts",
+      "responsibilities": [
+        "chart of accounts"
+      ]
+    },
+    {
+      "name": "JournalEntryModel",
+      "table": "journal_entries",
+      "responsibilities": [
+        "journal header and posting status"
+      ]
+    },
+    {
+      "name": "JournalEntryLineModel",
+      "table": "journal_entry_lines",
+      "responsibilities": [
+        "debit/credit lines"
+      ]
+    },
+    {
+      "name": "EmployeeModel",
+      "table": "employees",
+      "responsibilities": [
+        "employee master"
+      ]
+    },
+    {
+      "name": "EmployeeAttendanceModel",
+      "table": "employee_attendance",
+      "responsibilities": [
+        "attendance register"
+      ]
+    },
+    {
+      "name": "PayrollRunModel",
+      "table": "payroll_runs",
+      "responsibilities": [
+        "payroll processing"
+      ]
+    },
+    {
+      "name": "IotDeviceModel",
+      "table": "iot_devices",
+      "responsibilities": [
+        "device registry"
+      ]
+    },
+    {
+      "name": "IotReadingModel",
+      "table": "iot_readings",
+      "responsibilities": [
+        "sensor readings"
+      ]
+    },
+    {
+      "name": "AuditLogModel",
+      "table": "audit_logs",
+      "responsibilities": [
+        "audit trail writes"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "name": "FarmContextService",
+      "responsibilities": [
+        "resolve active farm",
+        "verify user membership",
+        "prevent cross-farm access"
+      ]
+    },
+    {
+      "name": "AnimalService",
+      "responsibilities": [
+        "register animal",
+        "transfer animal",
+        "sell animal",
+        "record mortality",
+        "validate lifecycle transitions"
+      ]
+    },
+    {
+      "name": "MilkProductionService",
+      "responsibilities": [
+        "save session yield",
+        "prevent duplicate animal/session/day",
+        "calculate totals",
+        "close collection"
+      ]
+    },
+    {
+      "name": "MilkQualityService",
+      "responsibilities": [
+        "record tests",
+        "apply configured acceptance rules",
+        "flag rejected batch"
+      ]
+    },
+    {
+      "name": "HealthService",
+      "responsibilities": [
+        "record treatment",
+        "schedule vaccination",
+        "deduct medicine stock through stock ledger"
+      ]
+    },
+    {
+      "name": "BreedingService",
+      "responsibilities": [
+        "record heat",
+        "insemination",
+        "pregnancy diagnosis",
+        "calculate expected calving date"
+      ]
+    },
+    {
+      "name": "FeedService",
+      "responsibilities": [
+        "ration calculation",
+        "feed issue",
+        "calculate consumption cost"
+      ]
+    },
+    {
+      "name": "InventoryService",
+      "responsibilities": [
+        "GRN posting",
+        "stock issue",
+        "batch/expiry control",
+        "stock valuation"
+      ]
+    },
+    {
+      "name": "SalesService",
+      "responsibilities": [
+        "invoice calculation",
+        "receipt allocation",
+        "customer balance"
+      ]
+    },
+    {
+      "name": "AccountingService",
+      "responsibilities": [
+        "create journal",
+        "validate balanced entries",
+        "post/reverse journal",
+        "trial balance"
+      ]
+    },
+    {
+      "name": "PayrollService",
+      "responsibilities": [
+        "calculate payroll",
+        "create payroll journal"
+      ]
+    },
+    {
+      "name": "ReportService",
+      "responsibilities": [
+        "farm-scoped reporting",
+        "date-range aggregation",
+        "export"
+      ]
+    },
+    {
+      "name": "NotificationService",
+      "responsibilities": [
+        "in-app alerts",
+        "email/SMS adapter hooks",
+        "localized templates"
+      ]
+    },
+    {
+      "name": "IotIngestionService",
+      "responsibilities": [
+        "authenticate device",
+        "validate payload",
+        "deduplicate reading",
+        "evaluate thresholds"
+      ]
+    }
+  ],
+  "controllers": {
+    "web": [
+      "DashboardController",
+      "FarmController",
+      "UserController",
+      "RoleController",
+      "AnimalController",
+      "AnimalBreedController",
+      "ShedController",
+      "MilkProductionController",
+      "MilkCollectionController",
+      "MilkQualityController",
+      "HealthController",
+      "VaccinationController",
+      "BreedingController",
+      "PregnancyController",
+      "CalvingController",
+      "FeedProductController",
+      "FeedRecipeController",
+      "FeedConsumptionController",
+      "InventoryController",
+      "PurchaseOrderController",
+      "GoodsReceiptController",
+      "SupplierController",
+      "CustomerController",
+      "SalesInvoiceController",
+      "CustomerPaymentController",
+      "DeliveryRouteController",
+      "AccountController",
+      "JournalController",
+      "ExpenseVoucherController",
+      "BudgetController",
+      "EmployeeController",
+      "AttendanceController",
+      "PayrollController",
+      "ReportController",
+      "IotDeviceController",
+      "IotReadingController",
+      "NotificationController",
+      "SettingsController"
+    ],
+    "api_v1": [
+      "AuthApiController",
+      "FarmApiController",
+      "AnimalApiController",
+      "MilkProductionApiController",
+      "MilkCollectionApiController",
+      "HealthApiController",
+      "BreedingApiController",
+      "FeedApiController",
+      "InventoryApiController",
+      "PurchaseApiController",
+      "SalesApiController",
+      "PaymentApiController",
+      "FinanceApiController",
+      "EmployeeApiController",
+      "ReportApiController",
+      "IotIngestionApiController"
+    ],
+    "controller_rules": [
+      "Controllers orchestrate only; business rules belong in services.",
+      "Use form validation for HTML requests and JSON validation responses for API requests.",
+      "Return consistent HTTP status codes and response envelopes.",
+      "Never accept user_id, role_id, farm_id or posted_by as trusted authority from an unverified client payload.",
+      "Use transactions for create/update operations spanning header, lines, stock and ledger."
+    ]
+  },
+  "api": {
+    "base_path": "/api/v1",
+    "authentication": "Session authentication for web; token-based authentication for external/mobile/device integrations. Use CSRF protection for cookie-authenticated browser mutations.",
+    "response_format": {
+      "success": true,
+      "message": "Human-readable message",
+      "data": {},
+      "errors": {},
+      "meta": {
+        "page": 1,
+        "per_page": 25,
+        "total": 0
+      }
+    },
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/dashboard/summary",
+        "permission": "dashboard.view",
+        "purpose": "Farm dashboard KPIs"
+      },
+      {
+        "method": "GET",
+        "path": "/farms",
+        "permission": "farms.view",
+        "purpose": "List farms available to current user"
+      },
+      {
+        "method": "POST",
+        "path": "/farms",
+        "permission": "farms.create",
+        "purpose": "Create farm"
+      },
+      {
+        "method": "GET",
+        "path": "/animals",
+        "permission": "animals.view",
+        "purpose": "Paginated animal list"
+      },
+      {
+        "method": "POST",
+        "path": "/animals",
+        "permission": "animals.create",
+        "purpose": "Register animal"
+      },
+      {
+        "method": "GET",
+        "path": "/animals/{id}",
+        "permission": "animals.view",
+        "purpose": "Animal profile and timeline"
+      },
+      {
+        "method": "PUT",
+        "path": "/animals/{id}",
+        "permission": "animals.edit",
+        "purpose": "Update animal profile"
+      },
+      {
+        "method": "POST",
+        "path": "/animals/{id}/transfer",
+        "permission": "animals.transfer",
+        "purpose": "Transfer animal"
+      },
+      {
+        "method": "POST",
+        "path": "/animals/{id}/sale",
+        "permission": "animals.sell",
+        "purpose": "Record animal sale"
+      },
+      {
+        "method": "POST",
+        "path": "/milk-productions",
+        "permission": "milk.create",
+        "purpose": "Record animal/session milk yield"
+      },
+      {
+        "method": "GET",
+        "path": "/milk-productions",
+        "permission": "milk.view",
+        "purpose": "Filter milk production"
+      },
+      {
+        "method": "POST",
+        "path": "/milk-collections",
+        "permission": "milk.collection.create",
+        "purpose": "Create collection batch"
+      },
+      {
+        "method": "POST",
+        "path": "/milk-collections/{id}/close",
+        "permission": "milk.collection.close",
+        "purpose": "Reconcile and close collection"
+      },
+      {
+        "method": "POST",
+        "path": "/milk-quality-tests",
+        "permission": "milk.quality.create",
+        "purpose": "Record milk quality"
+      },
+      {
+        "method": "POST",
+        "path": "/health-records",
+        "permission": "health.create",
+        "purpose": "Record diagnosis/treatment"
+      },
+      {
+        "method": "POST",
+        "path": "/vaccinations",
+        "permission": "health.vaccination.create",
+        "purpose": "Record vaccination"
+      },
+      {
+        "method": "GET",
+        "path": "/vaccinations/due",
+        "permission": "health.view",
+        "purpose": "List due vaccinations"
+      },
+      {
+        "method": "POST",
+        "path": "/breeding-records",
+        "permission": "breeding.create",
+        "purpose": "Record heat/insemination"
+      },
+      {
+        "method": "POST",
+        "path": "/pregnancy-records",
+        "permission": "breeding.create",
+        "purpose": "Record pregnancy diagnosis"
+      },
+      {
+        "method": "POST",
+        "path": "/feed-consumptions",
+        "permission": "feed.create",
+        "purpose": "Record feed issue"
+      },
+      {
+        "method": "GET",
+        "path": "/inventory/stock",
+        "permission": "inventory.view",
+        "purpose": "Current stock by item/batch"
+      },
+      {
+        "method": "POST",
+        "path": "/goods-receipts/{id}/post",
+        "permission": "inventory.grn.post",
+        "purpose": "Post received goods to stock"
+      },
+      {
+        "method": "POST",
+        "path": "/sales-invoices",
+        "permission": "sales.invoice.create",
+        "purpose": "Create sales invoice"
+      },
+      {
+        "method": "POST",
+        "path": "/customer-payments",
+        "permission": "sales.payment.create",
+        "purpose": "Record and allocate receipt"
+      },
+      {
+        "method": "POST",
+        "path": "/journals",
+        "permission": "finance.journal.create",
+        "purpose": "Create draft journal"
+      },
+      {
+        "method": "POST",
+        "path": "/journals/{id}/post",
+        "permission": "finance.journal.post",
+        "purpose": "Post balanced journal"
+      },
+      {
+        "method": "POST",
+        "path": "/journals/{id}/reverse",
+        "permission": "finance.journal.reverse",
+        "purpose": "Reverse posted journal"
+      },
+      {
+        "method": "GET",
+        "path": "/reports/milk-production",
+        "permission": "reports.milk.view",
+        "purpose": "Milk production report"
+      },
+      {
+        "method": "GET",
+        "path": "/reports/profit-loss",
+        "permission": "reports.finance.view",
+        "purpose": "Profit and loss report"
+      },
+      {
+        "method": "POST",
+        "path": "/iot/readings",
+        "permission": "iot.ingest",
+        "purpose": "Device-authenticated sensor ingestion"
+      }
+    ],
+    "api_requirements": [
+      "Use pagination parameters page, per_page with a configurable maximum of 100.",
+      "Support filters using explicit allowlisted fields only.",
+      "Validate sort fields against an allowlist to prevent SQL injection.",
+      "Use idempotency keys for device ingestion and payment integrations.",
+      "Log API request IDs and important state changes without logging secrets.",
+      "Use rate limits for login, public endpoints and device ingestion."
+    ]
+  },
+  "permissions": {
+    "permission_catalogue": [
+      "dashboard.view",
+      "farms.view",
+      "farms.create",
+      "farms.edit",
+      "farms.delete",
+      "farms.switch",
+      "users.view",
+      "users.create",
+      "users.edit",
+      "users.disable",
+      "roles.view",
+      "roles.manage",
+      "animals.view",
+      "animals.create",
+      "animals.edit",
+      "animals.archive",
+      "animals.transfer",
+      "animals.sell",
+      "animals.death.record",
+      "milk.view",
+      "milk.create",
+      "milk.edit",
+      "milk.approve",
+      "milk.collection.create",
+      "milk.collection.close",
+      "milk.quality.create",
+      "health.view",
+      "health.create",
+      "health.edit",
+      "health.vaccination.create",
+      "breeding.view",
+      "breeding.create",
+      "breeding.edit",
+      "feed.view",
+      "feed.create",
+      "feed.manage",
+      "inventory.view",
+      "inventory.manage",
+      "inventory.adjust",
+      "inventory.grn.post",
+      "purchase.view",
+      "purchase.create",
+      "purchase.approve",
+      "sales.view",
+      "sales.invoice.create",
+      "sales.invoice.approve",
+      "sales.payment.create",
+      "sales.discount.approve",
+      "finance.view",
+      "finance.account.manage",
+      "finance.journal.create",
+      "finance.journal.post",
+      "finance.journal.reverse",
+      "finance.period.close",
+      "finance.report.view",
+      "employees.view",
+      "employees.manage",
+      "attendance.manage",
+      "payroll.process",
+      "payroll.approve",
+      "reports.milk.view",
+      "reports.livestock.view",
+      "reports.health.view",
+      "reports.inventory.view",
+      "reports.finance.view",
+      "reports.export",
+      "iot.view",
+      "iot.manage",
+      "iot.ingest",
+      "settings.view",
+      "settings.manage",
+      "audit.view"
+    ],
+    "default_roles": {
+      "Super Administrator": [
+        "*"
+      ],
+      "Farm Owner": [
+        "dashboard.view",
+        "farms.view",
+        "farms.switch",
+        "users.view",
+        "animals.view",
+        "animals.create",
+        "animals.edit",
+        "animals.transfer",
+        "animals.sell",
+        "animals.death.record",
+        "milk.view",
+        "milk.create",
+        "milk.approve",
+        "health.view",
+        "health.create",
+        "breeding.view",
+        "breeding.create",
+        "feed.view",
+        "feed.create",
+        "inventory.view",
+        "purchase.view",
+        "sales.view",
+        "sales.invoice.create",
+        "sales.payment.create",
+        "finance.view",
+        "finance.report.view",
+        "employees.view",
+        "reports.milk.view",
+        "reports.livestock.view",
+        "reports.health.view",
+        "reports.inventory.view",
+        "reports.finance.view",
+        "reports.export",
+        "iot.view"
+      ],
+      "Farm Manager": [
+        "dashboard.view",
+        "animals.view",
+        "animals.create",
+        "animals.edit",
+        "animals.transfer",
+        "milk.view",
+        "milk.create",
+        "milk.approve",
+        "health.view",
+        "health.create",
+        "breeding.view",
+        "breeding.create",
+        "feed.view",
+        "feed.create",
+        "inventory.view",
+        "purchase.view",
+        "sales.view",
+        "sales.invoice.create",
+        "employees.view",
+        "reports.milk.view",
+        "reports.livestock.view"
+      ],
+      "Veterinarian": [
+        "animals.view",
+        "health.view",
+        "health.create",
+        "health.edit",
+        "health.vaccination.create",
+        "breeding.view",
+        "breeding.create"
+      ],
+      "Milk Operator": [
+        "animals.view",
+        "milk.view",
+        "milk.create",
+        "milk.collection.create",
+        "milk.quality.create"
+      ],
+      "Store Manager": [
+        "inventory.view",
+        "inventory.manage",
+        "inventory.adjust",
+        "inventory.grn.post",
+        "purchase.view",
+        "purchase.create",
+        "feed.view",
+        "feed.create"
+      ],
+      "Accountant": [
+        "sales.view",
+        "sales.payment.create",
+        "finance.view",
+        "finance.account.manage",
+        "finance.journal.create",
+        "finance.journal.post",
+        "finance.report.view",
+        "reports.finance.view",
+        "reports.export"
+      ],
+      "Employee": [
+        "dashboard.view"
+      ]
+    },
+    "authorization_rules": [
+      "Super Administrator is installation-wide and must be explicitly protected.",
+      "Farm Owner and all farm roles are scoped to assigned farm IDs.",
+      "A user cannot grant permissions they do not possess.",
+      "Separate create, approve, post, reverse and delete privileges for financial/stock workflows.",
+      "Never allow a farm role to access another farm by changing a URL ID."
+    ]
+  },
+  "workflows": [
+    {
+      "name": "Animal registration",
+      "steps": [
+        "Select active farm",
+        "Check animal code uniqueness within farm",
+        "Enter animal identity, breed, sex, DOB and source",
+        "Optionally link parents and purchase record",
+        "Upload photo/documents",
+        "Validate shed capacity and assign current shed",
+        "Save animal and audit event"
+      ],
+      "terminal_status": "active"
+    },
+    {
+      "name": "Milk production entry",
+      "steps": [
+        "Select date and session",
+        "Select eligible milking animals",
+        "Enter quantity per animal",
+        "Enter optional fat/SNF or link lab test",
+        "Validate duplicate session and animal eligibility",
+        "Save records in transaction",
+        "Update dashboard aggregates/cache"
+      ],
+      "rules": [
+        "Quantity must be non-negative and within configurable alert threshold.",
+        "Only one record per animal/date/session unless an authorized correction workflow is used.",
+        "Dry, sold, dead or inactive animals cannot receive ordinary yield entries."
+      ]
+    },
+    {
+      "name": "Milk collection and quality",
+      "steps": [
+        "Create collection batch",
+        "Allocate production rows",
+        "Enter measured batch quantity",
+        "Record quality test",
+        "Mark accepted/rejected quantity",
+        "Reconcile allocation and measured volume",
+        "Close batch"
+      ],
+      "rules": [
+        "Accepted + rejected must equal measured quantity within configured tolerance.",
+        "Closed batches are immutable except through authorized adjustment workflow."
+      ]
+    },
+    {
+      "name": "Vaccination and health",
+      "steps": [
+        "Select animal",
+        "Record symptoms/diagnosis",
+        "Add treatment and medicine lines",
+        "Check medicine stock and expiry",
+        "Post medicine issue",
+        "Set follow-up date",
+        "Schedule next vaccination if applicable",
+        "Notify responsible users"
+      ],
+      "rules": [
+        "Medicine stock must not become negative unless negative stock is explicitly configured.",
+        "Record veterinarian and treatment timestamp where available."
+      ]
+    },
+    {
+      "name": "Breeding and pregnancy",
+      "steps": [
+        "Record heat event",
+        "Record insemination/mating details",
+        "Schedule pregnancy diagnosis",
+        "Record diagnosis outcome",
+        "If positive, calculate expected calving date using configurable gestation days",
+        "Create reminders",
+        "Record calving and register calf"
+      ],
+      "rules": [
+        "Only female animals of eligible age/status can have breeding records.",
+        "Expected date is an estimate and must remain editable by authorized users."
+      ]
+    },
+    {
+      "name": "Purchase to stock",
+      "steps": [
+        "Create purchase order",
+        "Approve order",
+        "Receive goods against order",
+        "Record batch, quantity, cost and expiry",
+        "Validate received quantity",
+        "Post GRN",
+        "Create stock ledger entries",
+        "Create supplier payable journal"
+      ],
+      "rules": [
+        "Posted GRNs cannot be silently edited; use return/adjustment transactions.",
+        "Batch-tracked products require batch and expiry fields according to product configuration."
+      ]
+    },
+    {
+      "name": "Milk sales and receipts",
+      "steps": [
+        "Select customer and products",
+        "Add quantity, rate, discount and tax",
+        "Validate credit policy",
+        "Create invoice",
+        "Post accounting journal",
+        "Record receipt",
+        "Allocate receipt to one or more invoices",
+        "Update outstanding balance"
+      ],
+      "rules": [
+        "Invoice totals are calculated server-side.",
+        "Posted invoice lines are immutable; use credit note/cancellation workflow.",
+        "Receipt allocation cannot exceed unallocated receipt or invoice balance."
+      ]
+    },
+    {
+      "name": "Double-entry accounting",
+      "steps": [
+        "Create draft journal",
+        "Add account lines",
+        "Validate debit total equals credit total",
+        "Validate open accounting period",
+        "Approve/post journal",
+        "Update ledger balances/reporting views",
+        "Audit posting"
+      ],
+      "rules": [
+        "Posted entries cannot be edited or deleted.",
+        "Corrections require a linked reversal and replacement entry.",
+        "No journal may post into a closed period."
+      ]
+    },
+    {
+      "name": "Payroll",
+      "steps": [
+        "Select payroll period",
+        "Load active employees and attendance",
+        "Calculate earnings and deductions",
+        "Review payroll register",
+        "Approve payroll",
+        "Post payroll journal",
+        "Record salary payment"
+      ],
+      "rules": [
+        "Prevent duplicate payroll run for same farm and period.",
+        "Restrict payroll visibility to authorized roles."
+      ]
+    },
+    {
+      "name": "IoT ingestion",
+      "steps": [
+        "Authenticate device using device credential/signature",
+        "Validate device active status and farm assignment",
+        "Validate timestamp, metric and unit",
+        "Check idempotency/device sequence",
+        "Persist raw normalized reading",
+        "Evaluate configured threshold",
+        "Create alert and notification if required"
+      ],
+      "rules": [
+        "Never trust farm_id from payload; derive it from registered device.",
+        "Reject stale/future timestamps outside configured tolerance.",
+        "Use TLS and rotate device credentials."
+      ]
+    }
+  ],
+  "validation_rules": {
+    "common": [
+      "Trim strings and normalize email/phone values.",
+      "Validate all IDs belong to the active authorized farm.",
+      "Reject unknown fields on sensitive API endpoints where practical.",
+      "Limit upload size and allowlist MIME types/extensions.",
+      "Escape output in views and sanitize rich text if introduced.",
+      "Use CSRF tokens for browser form mutations."
+    ],
+    "animals": [
+      "animal_code required and unique per farm",
+      "gender must be an allowed value",
+      "date_of_birth cannot be in the future",
+      "mother_id/father_id must reference valid animals in authorized farm and avoid self-parenting",
+      "purchase_price must be >= 0",
+      "RFID tag unique per farm when supplied"
+    ],
+    "milk": [
+      "quantity_litre >= 0",
+      "production_date cannot exceed configured future tolerance",
+      "session must be morning/evening/other configured session",
+      "unique animal/date/session",
+      "fat and SNF within configured percentage ranges",
+      "only eligible animals may produce milk"
+    ],
+    "health": [
+      "animal must be active or in an allowed care status",
+      "follow_up_date cannot precede record_date",
+      "medicine quantity > 0",
+      "expiry date must not be before administration date"
+    ],
+    "breeding": [
+      "breeding animal must be eligible female",
+      "insemination date cannot be before animal birth",
+      "diagnosis date cannot precede breeding date",
+      "expected calving date must be within configured gestation window"
+    ],
+    "inventory": [
+      "quantity > 0 for stock movement",
+      "stock issue cannot exceed available quantity unless override permission",
+      "expiry checks required for batch-tracked stock",
+      "unit of measure must match product base unit or have a conversion"
+    ],
+    "sales": [
+      "quantity > 0",
+      "rate >= 0",
+      "discount cannot exceed line amount unless approved",
+      "customer must be active",
+      "receipt amount > 0",
+      "allocation cannot exceed available balances"
+    ],
+    "finance": [
+      "debit and credit must be non-negative",
+      "each journal line must have exactly one positive side",
+      "total debit equals total credit",
+      "account must be active and postable",
+      "entry date must be inside an open period",
+      "posted journal cannot be updated or deleted"
+    ],
+    "employees": [
+      "employee_code unique per farm",
+      "attendance checkout cannot precede check-in",
+      "one attendance row per employee/date unless shift model is enabled",
+      "payroll period must not overlap an already posted payroll run"
+    ],
+    "iot": [
+      "metric must be allowlisted",
+      "value must be numeric and within device metric bounds",
+      "device must be active",
+      "timestamp must be within allowed clock drift",
+      "payload size and request rate must be limited"
+    ]
+  },
+  "ui_ux": {
+    "design_direction": "Professional light admin interface, high information density without clutter, responsive Bootstrap 5 layout.",
+    "layout": {
+      "sidebar": "Collapsible left sidebar grouped by module",
+      "header": "Farm switcher, global search, alerts, language selector and profile menu",
+      "content": "Breadcrumb, page title, primary action, filters, content panel",
+      "mobile": "Offcanvas sidebar, stacked KPI cards, responsive tables with card/list fallback"
+    },
+    "navigation": [
+      {
+        "label": "Dashboard",
+        "children": [
+          "Overview",
+          "Farm comparison"
+        ]
+      },
+      {
+        "label": "Livestock",
+        "children": [
+          "Animals",
+          "Breeds",
+          "Categories",
+          "Sheds",
+          "Transfers",
+          "Weight records",
+          "Lifecycle events"
+        ]
+      },
+      {
+        "label": "Milk",
+        "children": [
+          "Production entry",
+          "Production register",
+          "Collections",
+          "Quality tests",
+          "Rejections"
+        ]
+      },
+      {
+        "label": "Health",
+        "children": [
+          "Health records",
+          "Vaccinations",
+          "Due reminders",
+          "Medicines"
+        ]
+      },
+      {
+        "label": "Breeding",
+        "children": [
+          "Heat records",
+          "Insemination",
+          "Pregnancy",
+          "Calving"
+        ]
+      },
+      {
+        "label": "Feed",
+        "children": [
+          "Feed products",
+          "Ration recipes",
+          "Consumption"
+        ]
+      },
+      {
+        "label": "Inventory & Purchase",
+        "children": [
+          "Products",
+          "Stock ledger",
+          "Batches",
+          "Suppliers",
+          "Purchase orders",
+          "Goods receipts"
+        ]
+      },
+      {
+        "label": "Sales",
+        "children": [
+          "Customers",
+          "Milk products",
+          "Invoices",
+          "Receipts",
+          "Routes",
+          "Subscriptions"
+        ]
+      },
+      {
+        "label": "Finance",
+        "children": [
+          "Chart of accounts",
+          "Journals",
+          "Cash & bank",
+          "Expenses",
+          "Budgets",
+          "Trial balance",
+          "Profit & loss",
+          "Balance sheet"
+        ]
+      },
+      {
+        "label": "Employees",
+        "children": [
+          "Employees",
+          "Attendance",
+          "Payroll"
+        ]
+      },
+      {
+        "label": "IoT",
+        "children": [
+          "Devices",
+          "Live readings",
+          "Alerts"
+        ]
+      },
+      {
+        "label": "Reports",
+        "children": [
+          "Milk",
+          "Livestock",
+          "Health",
+          "Feed",
+          "Inventory",
+          "Sales",
+          "Finance",
+          "Payroll"
+        ]
+      },
+      {
+        "label": "Administration",
+        "children": [
+          "Users",
+          "Roles & permissions",
+          "Farms",
+          "Settings",
+          "Audit logs"
+        ]
+      }
+    ],
+    "screens": [
+      {
+        "name": "Dashboard",
+        "components": [
+          "KPI cards",
+          "milk trend chart",
+          "morning/evening comparison",
+          "income/expense chart",
+          "animal status chart",
+          "alerts list",
+          "quick actions"
+        ]
+      },
+      {
+        "name": "Animal list",
+        "components": [
+          "server-side DataTable",
+          "farm/shed/breed/status filters",
+          "search",
+          "export",
+          "bulk status actions",
+          "register animal modal/page"
+        ]
+      },
+      {
+        "name": "Animal profile",
+        "components": [
+          "identity summary",
+          "QR/RFID",
+          "photo gallery",
+          "milk chart",
+          "health timeline",
+          "breeding timeline",
+          "weight history",
+          "shed history",
+          "documents"
+        ]
+      },
+      {
+        "name": "Milk entry",
+        "components": [
+          "date/session selector",
+          "eligible animal grid",
+          "inline quantity input",
+          "quality fields",
+          "autosave draft optional",
+          "bulk save",
+          "daily total summary"
+        ]
+      },
+      {
+        "name": "Milk collection",
+        "components": [
+          "batch header",
+          "production allocation grid",
+          "measured volume",
+          "quality result",
+          "accepted/rejected reconciliation",
+          "close batch action"
+        ]
+      },
+      {
+        "name": "Invoice",
+        "components": [
+          "customer selector",
+          "line-item editor",
+          "tax/discount calculator",
+          "totals",
+          "payment status",
+          "print/PDF"
+        ]
+      },
+      {
+        "name": "Finance journal",
+        "components": [
+          "date/reference",
+          "account line grid",
+          "debit/credit totals",
+          "balance indicator",
+          "draft/save/post actions"
+        ]
+      },
+      {
+        "name": "Reports",
+        "components": [
+          "date range",
+          "farm selector where permitted",
+          "group-by controls",
+          "chart/table toggle",
+          "CSV/XLSX/PDF export"
+        ]
+      }
+    ],
+    "interaction_standards": [
+      "Use AJAX for dependent selects, inline actions and modal CRUD where this improves speed.",
+      "Use server-side DataTables for large datasets.",
+      "Display field-level validation errors and preserve submitted values.",
+      "Use confirmation dialogs for destructive or irreversible actions.",
+      "Show loading, empty, success and error states consistently.",
+      "Never rely on client-side validation as the only validation layer.",
+      "Use accessible labels, keyboard navigation and adequate contrast."
+    ],
+    "localization": {
+      "translation_files": "app/Language/{locale}/",
+      "locales": [
+        "en",
+        "bn",
+        "hi"
+      ],
+      "requirements": [
+        "No hard-coded UI strings",
+        "Locale-aware dates and number formatting",
+        "Configurable currency and measurement units",
+        "Store canonical values independent of display language"
+      ]
+    }
+  },
+  "reports": [
+    {
+      "name": "Daily milk production",
+      "dimensions": [
+        "farm",
+        "date",
+        "session",
+        "animal",
+        "breed",
+        "shed"
+      ],
+      "metrics": [
+        "litres",
+        "average per milking animal",
+        "fat",
+        "SNF"
+      ]
+    },
+    {
+      "name": "Milk production trend",
+      "dimensions": [
+        "day",
+        "week",
+        "month"
+      ],
+      "metrics": [
+        "litres",
+        "period change",
+        "morning/evening split"
+      ]
+    },
+    {
+      "name": "Animal register and lifecycle",
+      "dimensions": [
+        "farm",
+        "breed",
+        "category",
+        "gender",
+        "status",
+        "shed"
+      ],
+      "metrics": [
+        "animal count",
+        "age profile"
+      ]
+    },
+    {
+      "name": "Lactation performance",
+      "dimensions": [
+        "animal",
+        "lactation"
+      ],
+      "metrics": [
+        "days in milk",
+        "total yield",
+        "average daily yield"
+      ]
+    },
+    {
+      "name": "Health and vaccination due",
+      "dimensions": [
+        "animal",
+        "vaccine",
+        "due date",
+        "status"
+      ],
+      "metrics": [
+        "due count",
+        "overdue count",
+        "treatment cost"
+      ]
+    },
+    {
+      "name": "Breeding performance",
+      "dimensions": [
+        "breed",
+        "period"
+      ],
+      "metrics": [
+        "inseminations",
+        "positive diagnoses",
+        "calvings"
+      ]
+    },
+    {
+      "name": "Feed consumption and cost",
+      "dimensions": [
+        "feed item",
+        "animal category",
+        "shed",
+        "date"
+      ],
+      "metrics": [
+        "quantity",
+        "cost",
+        "cost per litre"
+      ]
+    },
+    {
+      "name": "Inventory valuation",
+      "dimensions": [
+        "product",
+        "category",
+        "batch"
+      ],
+      "metrics": [
+        "on-hand quantity",
+        "unit cost",
+        "stock value",
+        "expiry risk"
+      ]
+    },
+    {
+      "name": "Sales and customer outstanding",
+      "dimensions": [
+        "customer",
+        "route",
+        "product",
+        "date"
+      ],
+      "metrics": [
+        "sales",
+        "receipts",
+        "balance due"
+      ]
+    },
+    {
+      "name": "Trial balance",
+      "dimensions": [
+        "account",
+        "period"
+      ],
+      "metrics": [
+        "opening debit/credit",
+        "period debit/credit",
+        "closing debit/credit"
+      ]
+    },
+    {
+      "name": "Profit and loss",
+      "dimensions": [
+        "account group",
+        "period",
+        "farm"
+      ],
+      "metrics": [
+        "income",
+        "cost of sales",
+        "expenses",
+        "net profit"
+      ]
+    },
+    {
+      "name": "Balance sheet",
+      "dimensions": [
+        "account group",
+        "as-of date"
+      ],
+      "metrics": [
+        "assets",
+        "liabilities",
+        "equity"
+      ]
+    },
+    {
+      "name": "Cash flow and bank",
+      "dimensions": [
+        "cash/bank account",
+        "period"
+      ],
+      "metrics": [
+        "inflows",
+        "outflows",
+        "closing balance"
+      ]
+    },
+    {
+      "name": "Payroll register",
+      "dimensions": [
+        "employee",
+        "period",
+        "designation"
+      ],
+      "metrics": [
+        "gross",
+        "deductions",
+        "net pay"
+      ]
+    }
+  ],
+  "accounting_design": {
+    "method": "Double-entry accrual accounting, configurable cash/bank settlement workflows.",
+    "default_account_groups": [
+      "Assets",
+      "Liabilities",
+      "Equity",
+      "Income",
+      "Cost of Sales",
+      "Expenses"
+    ],
+    "sample_accounts": [
+      {
+        "code": "1000",
+        "name": "Cash in Hand",
+        "group": "Assets"
+      },
+      {
+        "code": "1010",
+        "name": "Bank Account",
+        "group": "Assets"
+      },
+      {
+        "code": "1100",
+        "name": "Accounts Receivable",
+        "group": "Assets"
+      },
+      {
+        "code": "1200",
+        "name": "Inventory",
+        "group": "Assets"
+      },
+      {
+        "code": "2000",
+        "name": "Accounts Payable",
+        "group": "Liabilities"
+      },
+      {
+        "code": "3000",
+        "name": "Owner Capital",
+        "group": "Equity"
+      },
+      {
+        "code": "4000",
+        "name": "Milk Sales",
+        "group": "Income"
+      },
+      {
+        "code": "4100",
+        "name": "Animal Sales",
+        "group": "Income"
+      },
+      {
+        "code": "5000",
+        "name": "Feed Consumption",
+        "group": "Cost of Sales"
+      },
+      {
+        "code": "5100",
+        "name": "Medicine and Veterinary",
+        "group": "Expenses"
+      },
+      {
+        "code": "5200",
+        "name": "Employee Salary",
+        "group": "Expenses"
+      },
+      {
+        "code": "5300",
+        "name": "Utilities",
+        "group": "Expenses"
+      }
+    ],
+    "posting_examples": [
+      {
+        "event": "Milk invoice on credit",
+        "debit": "Accounts Receivable",
+        "credit": "Milk Sales (and tax payable if applicable)"
+      },
+      {
+        "event": "Customer receipt",
+        "debit": "Cash/Bank",
+        "credit": "Accounts Receivable"
+      },
+      {
+        "event": "Feed purchase on credit",
+        "debit": "Inventory",
+        "credit": "Accounts Payable"
+      },
+      {
+        "event": "Feed consumed",
+        "debit": "Feed Consumption",
+        "credit": "Inventory"
+      },
+      {
+        "event": "Salary accrued",
+        "debit": "Employee Salary Expense",
+        "credit": "Salary Payable"
+      },
+      {
+        "event": "Salary paid",
+        "debit": "Salary Payable",
+        "credit": "Cash/Bank"
+      }
+    ],
+    "controls": [
+      "Period locking",
+      "Journal numbering",
+      "Maker-checker approval",
+      "Reversal entries",
+      "Trial balance validation",
+      "Audit log",
+      "No hard deletion of posted entries"
+    ],
+    "note": "Have an accountant configure tax treatment, statutory ledgers and opening balances before production use."
+  },
+  "security_and_compliance": {
+    "controls": [
+      "Use CI4 Shield or a hardened authentication implementation.",
+      "Hash passwords using the framework-supported password hashing mechanism.",
+      "Enforce CSRF protection on browser form submissions.",
+      "Use secure, HTTP-only, SameSite cookies and HTTPS.",
+      "Apply authentication, authorization and farm-context filters to every protected route.",
+      "Use prepared queries and output escaping.",
+      "Validate upload extension, MIME, size and storage path; randomize stored filenames.",
+      "Store secrets outside source control and rotate credentials.",
+      "Rate-limit authentication and IoT endpoints.",
+      "Record privileged actions and financial posting events in audit logs.",
+      "Back up database and uploaded files; test restoration regularly.",
+      "Use least-privilege database credentials."
+    ],
+    "privacy": [
+      "Collect only necessary personal data",
+      "Restrict payroll and employee personal data",
+      "Define retention and deletion policies",
+      "Protect backups and exported reports"
+    ],
+    "threat_tests": [
+      "Cross-farm IDOR",
+      "Privilege escalation",
+      "CSRF",
+      "XSS",
+      "SQL injection",
+      "Upload bypass",
+      "Session fixation",
+      "Replay of IoT payloads",
+      "Duplicate payment submission"
+    ]
+  },
+  "testing_strategy": {
+    "unit_tests": [
+      "Animal lifecycle rules",
+      "Milk quantity and duplicate checks",
+      "Invoice totals and tax calculations",
+      "Stock balance calculations",
+      "Journal balancing",
+      "Pregnancy due-date calculation",
+      "Permission checks"
+    ],
+    "feature_tests": [
+      "Authentication",
+      "Farm switching",
+      "CRUD for each module",
+      "Milk entry and collection close",
+      "Purchase-to-GRN-to-stock",
+      "Invoice-to-receipt-to-ledger",
+      "Journal post and reversal",
+      "Report filters and exports"
+    ],
+    "integration_tests": [
+      "Database transactions",
+      "File uploads",
+      "PDF/XLSX exports",
+      "Notification dispatch",
+      "IoT ingestion"
+    ],
+    "acceptance_tests": [
+      "Farm A user cannot access Farm B data",
+      "Posted journals cannot be edited",
+      "Closed collection cannot be changed without adjustment",
+      "Stock ledger matches stock balance",
+      "Trial balance balances",
+      "Report totals reconcile to source transactions"
+    ],
+    "performance_tests": [
+      "Large animal list pagination",
+      "Daily production aggregation",
+      "Report query plans",
+      "IoT ingest throughput",
+      "Dashboard cache invalidation"
+    ],
+    "test_data": "Seed at least two farms, several hundred animals, daily production history, customers, stock batches, journal entries and users with different roles."
+  },
+  "implementation_roadmap": [
+    {
+      "phase": 1,
+      "name": "Foundation and project setup",
+      "priority": "P0",
+      "deliverables": [
+        "Create CI4 project and environment configuration",
+        "Configure MySQL, migrations and seeders",
+        "Install authentication and authorization foundation",
+        "Create global users, farms, membership and audit schema",
+        "Implement farm context and farm switcher",
+        "Set coding standards, error handling and logging"
+      ],
+      "acceptance": [
+        "Users authenticate securely",
+        "User sees only assigned farms",
+        "Farm context is enforced server-side",
+        "Migrations run cleanly on a fresh database"
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "Admin UI and access control",
+      "priority": "P0",
+      "deliverables": [
+        "Build Bootstrap 5 admin layout",
+        "Create responsive sidebar/header/breadcrumbs",
+        "Implement roles and permission screens",
+        "Create localized navigation",
+        "Implement server-side DataTables helper and AJAX conventions"
+      ],
+      "acceptance": [
+        "All screens are responsive",
+        "Menu visibility follows permissions",
+        "Direct URL access is also permission-checked",
+        "English/Bengali/Hindi switch works"
+      ]
+    },
+    {
+      "phase": 3,
+      "name": "Farm, shed and livestock",
+      "priority": "P0",
+      "deliverables": [
+        "Farm settings",
+        "Breed/category masters",
+        "Shed and capacity management",
+        "Animal registration/profile/list",
+        "QR/RFID fields",
+        "Weight, transfer, purchase, sale and death records"
+      ],
+      "acceptance": [
+        "Animal codes unique per farm",
+        "Lifecycle history preserved",
+        "Shed occupancy validated",
+        "Cross-farm animal access blocked"
+      ]
+    },
+    {
+      "phase": 4,
+      "name": "Milk production and quality",
+      "priority": "P0",
+      "deliverables": [
+        "Morning/evening production entry",
+        "Animal eligibility rules",
+        "Milk production register",
+        "Quality test entry",
+        "Collection batch and allocation",
+        "Rejected milk workflow"
+      ],
+      "acceptance": [
+        "Duplicate session entries blocked",
+        "Daily totals reconcile",
+        "Collection accepted/rejected quantity reconciles",
+        "Production reports match source rows"
+      ]
+    },
+    {
+      "phase": 5,
+      "name": "Customers, sales and receipts",
+      "priority": "P0",
+      "deliverables": [
+        "Customer master",
+        "Milk product/rate setup",
+        "Invoice creation and PDF",
+        "Receipt entry and allocation",
+        "Outstanding ledger",
+        "Delivery routes and subscriptions"
+      ],
+      "acceptance": [
+        "Invoice totals server-calculated",
+        "Receipt allocation cannot over-allocate",
+        "Customer balance reconciles",
+        "Sales posting creates balanced journal"
+      ]
+    },
+    {
+      "phase": 6,
+      "name": "Inventory, feed and procurement",
+      "priority": "P1",
+      "deliverables": [
+        "Feed and inventory masters",
+        "Ration recipes",
+        "Feed issue/consumption",
+        "Supplier and purchase order",
+        "Goods receipt and batch/expiry",
+        "Stock ledger and valuation"
+      ],
+      "acceptance": [
+        "Stock cannot be issued beyond available balance without authorized override",
+        "GRN posts stock once",
+        "Expiry and batch tracking work",
+        "Feed cost reports reconcile"
+      ]
+    },
+    {
+      "phase": 7,
+      "name": "Health, vaccination and breeding",
+      "priority": "P1",
+      "deliverables": [
+        "Health records and treatment",
+        "Medicine issue integration",
+        "Vaccination scheduler",
+        "Heat and insemination records",
+        "Pregnancy diagnosis",
+        "Calving and calf registration",
+        "Due reminders"
+      ],
+      "acceptance": [
+        "Animal timeline is complete",
+        "Medicine issue updates stock",
+        "Due reminders are generated",
+        "Breeding validations prevent invalid animal records"
+      ]
+    },
+    {
+      "phase": 8,
+      "name": "Full accounting",
+      "priority": "P1",
+      "deliverables": [
+        "Chart of accounts",
+        "Fiscal years and periods",
+        "Journal entry and posting",
+        "Cash/bank registers",
+        "Expense vouchers",
+        "Accounts receivable/payable",
+        "Trial balance, P&L and balance sheet",
+        "Bank reconciliation"
+      ],
+      "acceptance": [
+        "Every posted journal balances",
+        "Closed period rejects posting",
+        "Posted entries immutable",
+        "Financial statements reconcile to ledger"
+      ]
+    },
+    {
+      "phase": 9,
+      "name": "Employees and payroll",
+      "priority": "P2",
+      "deliverables": [
+        "Employee master",
+        "Attendance",
+        "Payroll run",
+        "Payroll approval and posting",
+        "Salary payment"
+      ],
+      "acceptance": [
+        "Duplicate attendance prevented",
+        "Payroll period protected from duplicate posting",
+        "Payroll journal balances",
+        "Sensitive payroll data restricted"
+      ]
+    },
+    {
+      "phase": 10,
+      "name": "IoT and enterprise analytics",
+      "priority": "P2",
+      "deliverables": [
+        "Device registration and credential rotation",
+        "IoT ingestion API",
+        "Readings dashboard",
+        "Threshold alerts",
+        "Farm comparison reports",
+        "Advanced operational dashboards"
+      ],
+      "acceptance": [
+        "Device identity determines farm scope",
+        "Duplicate readings handled idempotently",
+        "Alerts generated at configured thresholds",
+        "Large reports remain performant"
+      ]
+    },
+    {
+      "phase": 11,
+      "name": "Hardening and launch",
+      "priority": "P0",
+      "deliverables": [
+        "Automated test suite",
+        "Security review",
+        "Performance tuning",
+        "Backup and restore runbook",
+        "User acceptance testing",
+        "Production deployment",
+        "Admin/user documentation",
+        "Training and handover"
+      ],
+      "acceptance": [
+        "Critical test cases pass",
+        "Backup restoration verified",
+        "No cross-farm data leakage",
+        "Monitoring and error reporting active",
+        "Go-live checklist signed off"
+      ]
+    }
+  ],
+  "project_task_breakdown": [
+    {
+      "id": "DFMS-001",
+      "phase": 1,
+      "task": "Initialize CI4 repository, environment files and deployment configuration",
+      "estimate_days": 1
+    },
+    {
+      "id": "DFMS-002",
+      "phase": 1,
+      "task": "Implement authentication, roles, permissions and farm membership",
+      "estimate_days": 4
+    },
+    {
+      "id": "DFMS-003",
+      "phase": 1,
+      "task": "Create migrations, seeders, audit logging and farm context filter",
+      "estimate_days": 4
+    },
+    {
+      "id": "DFMS-004",
+      "phase": 2,
+      "task": "Build responsive Bootstrap 5 layout and shared UI components",
+      "estimate_days": 4
+    },
+    {
+      "id": "DFMS-005",
+      "phase": 2,
+      "task": "Implement localization and permission-driven navigation",
+      "estimate_days": 2
+    },
+    {
+      "id": "DFMS-006",
+      "phase": 3,
+      "task": "Implement farm, shed, breed and animal master modules",
+      "estimate_days": 7
+    },
+    {
+      "id": "DFMS-007",
+      "phase": 3,
+      "task": "Implement animal profile timeline, transfer, sale and mortality",
+      "estimate_days": 5
+    },
+    {
+      "id": "DFMS-008",
+      "phase": 4,
+      "task": "Implement milk production entry, validation and reports",
+      "estimate_days": 6
+    },
+    {
+      "id": "DFMS-009",
+      "phase": 4,
+      "task": "Implement milk quality, collection batch and rejection workflows",
+      "estimate_days": 5
+    },
+    {
+      "id": "DFMS-010",
+      "phase": 5,
+      "task": "Implement customer, invoice, receipt and distribution modules",
+      "estimate_days": 8
+    },
+    {
+      "id": "DFMS-011",
+      "phase": 6,
+      "task": "Implement inventory, procurement, GRN and stock ledger",
+      "estimate_days": 9
+    },
+    {
+      "id": "DFMS-012",
+      "phase": 6,
+      "task": "Implement feed recipes, consumption and cost reporting",
+      "estimate_days": 4
+    },
+    {
+      "id": "DFMS-013",
+      "phase": 7,
+      "task": "Implement veterinary, vaccination and medicine workflows",
+      "estimate_days": 6
+    },
+    {
+      "id": "DFMS-014",
+      "phase": 7,
+      "task": "Implement breeding, pregnancy and calving workflows",
+      "estimate_days": 6
+    },
+    {
+      "id": "DFMS-015",
+      "phase": 8,
+      "task": "Implement chart of accounts, journals and accounting periods",
+      "estimate_days": 8
+    },
+    {
+      "id": "DFMS-016",
+      "phase": 8,
+      "task": "Implement receipts/payables posting, P&L, balance sheet and trial balance",
+      "estimate_days": 8
+    },
+    {
+      "id": "DFMS-017",
+      "phase": 9,
+      "task": "Implement employees, attendance and payroll",
+      "estimate_days": 6
+    },
+    {
+      "id": "DFMS-018",
+      "phase": 10,
+      "task": "Implement IoT device registry, secure ingestion and alerts",
+      "estimate_days": 7
+    },
+    {
+      "id": "DFMS-019",
+      "phase": 10,
+      "task": "Implement consolidated enterprise reports and dashboard analytics",
+      "estimate_days": 6
+    },
+    {
+      "id": "DFMS-020",
+      "phase": 11,
+      "task": "Complete QA, security, performance, backup, deployment and documentation",
+      "estimate_days": 10
+    }
+  ],
+  "deployment": {
+    "environments": [
+      "local",
+      "staging",
+      "production"
+    ],
+    "server_recommendation": {
+      "os": "Ubuntu LTS",
+      "web_server": "Nginx or Apache",
+      "php": "PHP 8.2+ with required CI4 extensions",
+      "database": "MySQL 8 or MariaDB supported version",
+      "https": "TLS certificate required"
+    },
+    "deployment_steps": [
+      "Provision server and database",
+      "Configure PHP extensions and web root to public/",
+      "Set production environment variables",
+      "Run migrations and seeders",
+      "Create initial super administrator securely",
+      "Configure writable permissions narrowly",
+      "Configure cron/scheduler and queue worker if used",
+      "Configure backups for database and uploads",
+      "Enable HTTPS and security headers",
+      "Run smoke tests and verify farm isolation"
+    ],
+    "scheduled_jobs": [
+      "Daily vaccination due reminders",
+      "Pregnancy/calving reminders",
+      "Low-stock and expiry alerts",
+      "Customer overdue reminders",
+      "Daily KPI aggregation/cache refresh",
+      "Database backup verification",
+      "IoT device offline alerts"
+    ],
+    "monitoring": [
+      "Application error logs",
+      "Database health and slow queries",
+      "Disk usage and upload storage",
+      "Queue failures",
+      "Failed login attempts",
+      "IoT device heartbeat and ingestion errors"
+    ]
+  },
+  "non_functional_requirements": {
+    "performance": [
+      "Paginate all large tables",
+      "Index farm_id plus common filter/date columns",
+      "Aggregate reports with optimized SQL and optional summary tables",
+      "Cache dashboard KPIs with controlled invalidation",
+      "Avoid N+1 queries"
+    ],
+    "availability": [
+      "Automated database and file backups",
+      "Documented restore procedure",
+      "Health checks and error monitoring"
+    ],
+    "scalability": [
+      "Keep services stateless where practical",
+      "Separate IoT ingestion from interactive web workload if volume grows",
+      "Consider read replicas/reporting database only after measurement",
+      "Archive old sensor readings based on retention policy"
+    ],
+    "usability": [
+      "Responsive desktop-first admin interface",
+      "Fast keyboard-friendly milk entry",
+      "Localized UI",
+      "Clear status badges and actionable alerts"
+    ],
+    "maintainability": [
+      "Migrations under version control",
+      "Automated tests in CI",
+      "Consistent API envelope",
+      "Documented business rules and accounting mappings"
+    ]
+  },
+  "out_of_scope_initially": [
+    "Native Android/iOS application (web platform selected)",
+    "Automated milk analyzer hardware driver development",
+    "Automated statutory tax filing integrations",
+    "AI disease diagnosis or veterinary decision-making",
+    "Automated bank/payment gateway reconciliation without provider selection"
+  ],
+  "go_live_checklist": [
+    "Confirm accounting chart, tax settings and opening balances with accountant",
+    "Verify farm, shed, animal and user master data",
+    "Test every role's permissions and farm scope",
+    "Reconcile sample milk production and sales",
+    "Reconcile inventory opening balances and batches",
+    "Validate journal posting, reversal and period lock",
+    "Test vaccination and calving notifications",
+    "Verify backup restore from a recent backup",
+    "Complete user acceptance testing with farm staff",
+    "Train operators on milk entry, animal registration and daily closing"
+  ]
+}

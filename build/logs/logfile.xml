@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/var/www/html/dfms/phpunit.dist.xml" tests="87" assertions="1827" errors="0" failures="0" skipped="0" time="0.706472">
+    <testsuite name="App" tests="87" assertions="1827" errors="0" failures="0" skipped="0" time="0.706472">
+      <testsuite name="ExampleDatabaseTest" file="/var/www/html/dfms/tests/database/ExampleDatabaseTest.php" tests="2" assertions="3" errors="0" failures="0" skipped="0" time="0.017747">
+        <testcase name="testModelFindAll" file="/var/www/html/dfms/tests/database/ExampleDatabaseTest.php" line="17" class="ExampleDatabaseTest" classname="ExampleDatabaseTest" assertions="1" time="0.014430"/>
+        <testcase name="testSoftDeleteLeavesRow" file="/var/www/html/dfms/tests/database/ExampleDatabaseTest.php" line="28" class="ExampleDatabaseTest" classname="ExampleDatabaseTest" assertions="2" time="0.003317"/>
+      </testsuite>
+      <testsuite name="ApiWorkflowIntegrationTest" file="/var/www/html/dfms/tests/integration/ApiWorkflowIntegrationTest.php" tests="11" assertions="35" errors="0" failures="0" skipped="0" time="0.642628">
+        <testcase name="testApiRejectsRequestsWithoutCredentials" file="/var/www/html/dfms/tests/integration/ApiWorkflowIntegrationTest.php" line="138" class="ApiWorkflowIntegrationTest" classname="ApiWorkflowIntegrationTest" assertions="1" time="0.017455"/>
+        <testcase name="testLoginPageRedirectsAlreadySignedInUsers" file="/var/www/html/dfms/tests/integration/ApiWorkflowIntegrationTest.php" line="143" class="ApiWorkflowIntegrationTest" classname="ApiWorkflowIntegrationTest" assertions="2" time="0.009707"/>
+        <testcase name="testBearerTokenAuthenticatesAndListsAssignedFarms" file="/var/www/html/dfms/tests/integration/ApiWorkflowIntegrationTest.php" line="162" class="ApiWorkflowIntegrationTest" classname="ApiWorkflowIntegrationTest" assertions="3" time="0.008785"/>
+        <testcase name="testApiRefusesAFarmTheUserIsNotAssignedTo" file="/var/www/html/dfms/tests/integration/ApiWorkflowIntegrationTest.php" line="173" class="ApiWorkflowIntegrationTest" classname="ApiWorkflowIntegrationTest" assertions="1" time="0.012262"/>
+        <testcase name="testJournalCreatePostAndReverseWorkflow" file="/var/www/html/dfms/tests/integration/ApiWorkflowIntegrationTest.php" line="199" class="ApiWorkflowIntegrationTest" classname="ApiWorkflowIntegrationTest" assertions="13" time="0.028792"/>
+        <testcase name="testUnbalancedJournalIsRejected" file="/var/www/html/dfms/tests/integration/ApiWorkflowIntegrationTest.php" line="243" class="ApiWorkflowIntegrationTest" classname="ApiWorkflowIntegrationTest" assertions="1" time="0.013592"/>
+        <testcase name="testInventoryStockEndpointReturnsFarmScopedProducts" file="/var/www/html/dfms/tests/integration/ApiWorkflowIntegrationTest.php" line="257" class="ApiWorkflowIntegrationTest" classname="ApiWorkflowIntegrationTest" assertions="4" time="0.010242"/>
+        <testcase name="testVaccinationWorklistIsAvailable" file="/var/www/html/dfms/tests/integration/ApiWorkflowIntegrationTest.php" line="269" class="ApiWorkflowIntegrationTest" classname="ApiWorkflowIntegrationTest" assertions="4" time="0.011402"/>
+        <testcase name="testMilkProductionRejectsAnEmptyBatch" file="/var/www/html/dfms/tests/integration/ApiWorkflowIntegrationTest.php" line="281" class="ApiWorkflowIntegrationTest" classname="ApiWorkflowIntegrationTest" assertions="1" time="0.008990"/>
+        <testcase name="testSalesInvoiceRejectsAnEmptyLineSet" file="/var/www/html/dfms/tests/integration/ApiWorkflowIntegrationTest.php" line="290" class="ApiWorkflowIntegrationTest" classname="ApiWorkflowIntegrationTest" assertions="1" time="0.009486"/>
+        <testcase name="testIotIngestionIsIdempotentForTheSameTimestamp" file="/var/www/html/dfms/tests/integration/ApiWorkflowIntegrationTest.php" line="299" class="ApiWorkflowIntegrationTest" classname="ApiWorkflowIntegrationTest" assertions="4" time="0.511916"/>
+      </testsuite>
+      <testsuite name="ExampleSessionTest" file="/var/www/html/dfms/tests/session/ExampleSessionTest.php" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.000467">
+        <testcase name="testSessionSimple" file="/var/www/html/dfms/tests/session/ExampleSessionTest.php" line="10" class="ExampleSessionTest" classname="ExampleSessionTest" assertions="1" time="0.000467"/>
+      </testsuite>
+      <testsuite name="BackupTest" file="/var/www/html/dfms/tests/unit/BackupTest.php" tests="6" assertions="21" errors="0" failures="0" skipped="0" time="0.002627">
+        <testcase name="testSplitSqlKeepsSemicolonsInsideStringsAndSkipsComments" file="/var/www/html/dfms/tests/unit/BackupTest.php" line="15" class="BackupTest" classname="BackupTest" assertions="1" time="0.000596"/>
+        <testcase name="testPathRejectsUnsafeNames" file="/var/www/html/dfms/tests/unit/BackupTest.php" line="33" class="BackupTest" classname="BackupTest" assertions="8" time="0.000334"/>
+        <testcase name="testUploadNameIsSafe" file="/var/www/html/dfms/tests/unit/BackupTest.php" line="41" class="BackupTest" classname="BackupTest" assertions="3" time="0.000454"/>
+        <testcase name="testRecognisesDfmsBackups" file="/var/www/html/dfms/tests/unit/BackupTest.php" line="50" class="BackupTest" classname="BackupTest" assertions="2" time="0.000492"/>
+        <testcase name="testPruneKeepsTheNewestFilesOfOnePrefix" file="/var/www/html/dfms/tests/unit/BackupTest.php" line="66" class="BackupTest" classname="BackupTest" assertions="4" time="0.000475"/>
+        <testcase name="testSizeLabel" file="/var/www/html/dfms/tests/unit/BackupTest.php" line="88" class="BackupTest" classname="BackupTest" assertions="3" time="0.000275"/>
+      </testsuite>
+      <testsuite name="DeliveryScheduleTest" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" tests="15" assertions="15" errors="0" failures="0" skipped="0" time="0.004705">
+        <testsuite name="DeliveryScheduleTest::testIsDue" tests="15" assertions="15" errors="0" failures="0" skipped="0" time="0.004705">
+          <testcase name="testIsDue with data set &quot;daily on start&quot;" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" line="42" class="DeliveryScheduleTest" classname="DeliveryScheduleTest" assertions="1" time="0.000845"/>
+          <testcase name="testIsDue with data set &quot;daily before start&quot;" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" line="42" class="DeliveryScheduleTest" classname="DeliveryScheduleTest" assertions="1" time="0.000307"/>
+          <testcase name="testIsDue with data set &quot;paused&quot;" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" line="42" class="DeliveryScheduleTest" classname="DeliveryScheduleTest" assertions="1" time="0.000280"/>
+          <testcase name="testIsDue with data set &quot;after end&quot;" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" line="42" class="DeliveryScheduleTest" classname="DeliveryScheduleTest" assertions="1" time="0.000285"/>
+          <testcase name="testIsDue with data set &quot;on end&quot;" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" line="42" class="DeliveryScheduleTest" classname="DeliveryScheduleTest" assertions="1" time="0.000264"/>
+          <testcase name="testIsDue with data set &quot;alternate even&quot;" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" line="42" class="DeliveryScheduleTest" classname="DeliveryScheduleTest" assertions="1" time="0.000259"/>
+          <testcase name="testIsDue with data set &quot;alternate odd&quot;" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" line="42" class="DeliveryScheduleTest" classname="DeliveryScheduleTest" assertions="1" time="0.000263"/>
+          <testcase name="testIsDue with data set &quot;alternate across month&quot;" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" line="42" class="DeliveryScheduleTest" classname="DeliveryScheduleTest" assertions="1" time="0.000282"/>
+          <testcase name="testIsDue with data set &quot;weekly same weekday&quot;" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" line="42" class="DeliveryScheduleTest" classname="DeliveryScheduleTest" assertions="1" time="0.000265"/>
+          <testcase name="testIsDue with data set &quot;weekly other day&quot;" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" line="42" class="DeliveryScheduleTest" classname="DeliveryScheduleTest" assertions="1" time="0.000284"/>
+          <testcase name="testIsDue with data set &quot;monthly same day&quot;" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" line="42" class="DeliveryScheduleTest" classname="DeliveryScheduleTest" assertions="1" time="0.000275"/>
+          <testcase name="testIsDue with data set &quot;monthly other day&quot;" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" line="42" class="DeliveryScheduleTest" classname="DeliveryScheduleTest" assertions="1" time="0.000285"/>
+          <testcase name="testIsDue with data set &quot;monthly 31st in February&quot;" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" line="42" class="DeliveryScheduleTest" classname="DeliveryScheduleTest" assertions="1" time="0.000278"/>
+          <testcase name="testIsDue with data set &quot;monthly 31st in April&quot;" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" line="42" class="DeliveryScheduleTest" classname="DeliveryScheduleTest" assertions="1" time="0.000262"/>
+          <testcase name="testIsDue with data set &quot;unknown frequency&quot;" file="/var/www/html/dfms/tests/unit/DeliveryScheduleTest.php" line="42" class="DeliveryScheduleTest" classname="DeliveryScheduleTest" assertions="1" time="0.000272"/>
+        </testsuite>
+      </testsuite>
+      <testsuite name="HealthTest" file="/var/www/html/dfms/tests/unit/HealthTest.php" tests="2" assertions="3" errors="0" failures="0" skipped="0" time="0.001281">
+        <testcase name="testIsDefinedAppPath" file="/var/www/html/dfms/tests/unit/HealthTest.php" line="12" class="HealthTest" classname="HealthTest" assertions="1" time="0.000327"/>
+        <testcase name="testBaseUrlHasBeenSet" file="/var/www/html/dfms/tests/unit/HealthTest.php" line="17" class="HealthTest" classname="HealthTest" assertions="2" time="0.000954"/>
+      </testsuite>
+      <testsuite name="InstallerEnvTest" file="/var/www/html/dfms/tests/unit/InstallerEnvTest.php" tests="5" assertions="22" errors="0" failures="0" skipped="0" time="0.002512">
+        <testcase name="testKeepsSecretsAndQuotesValues" file="/var/www/html/dfms/tests/unit/InstallerEnvTest.php" line="15" class="InstallerEnvTest" classname="InstallerEnvTest" assertions="8" time="0.000715"/>
+        <testcase name="testGeneratesMissingSecrets" file="/var/www/html/dfms/tests/unit/InstallerEnvTest.php" line="33" class="InstallerEnvTest" classname="InstallerEnvTest" assertions="3" time="0.000407"/>
+        <testcase name="testWritesAndKeepsTheApiSecret" file="/var/www/html/dfms/tests/unit/InstallerEnvTest.php" line="42" class="InstallerEnvTest" classname="InstallerEnvTest" assertions="3" time="0.000438"/>
+        <testcase name="testDefaultsToTheBuiltInLicenseServer" file="/var/www/html/dfms/tests/unit/InstallerEnvTest.php" line="62" class="InstallerEnvTest" classname="InstallerEnvTest" assertions="3" time="0.000318"/>
+        <testcase name="testReadsValuesBackFromAnEnvFile" file="/var/www/html/dfms/tests/unit/InstallerEnvTest.php" line="75" class="InstallerEnvTest" classname="InstallerEnvTest" assertions="5" time="0.000634"/>
+      </testsuite>
+      <testsuite name="InventoryCalculationTest" file="/var/www/html/dfms/tests/unit/InventoryCalculationTest.php" tests="8" assertions="15" errors="0" failures="0" skipped="0" time="0.003701">
+        <testcase name="testMoneyHelpers" file="/var/www/html/dfms/tests/unit/InventoryCalculationTest.php" line="15" class="InventoryCalculationTest" classname="InventoryCalculationTest" assertions="4" time="0.000554"/>
+        <testcase name="testCalculatesOrderTotals" file="/var/www/html/dfms/tests/unit/InventoryCalculationTest.php" line="25" class="InventoryCalculationTest" classname="InventoryCalculationTest" assertions="5" time="0.000304"/>
+        <testsuite name="InventoryCalculationTest::testRejectsInvalidOrders" tests="6" assertions="6" errors="0" failures="0" skipped="0" time="0.002843">
+          <testcase name="testRejectsInvalidOrders with data set &quot;no lines&quot;" file="/var/www/html/dfms/tests/unit/InventoryCalculationTest.php" line="44" class="InventoryCalculationTest" classname="InventoryCalculationTest" assertions="1" time="0.001027"/>
+          <testcase name="testRejectsInvalidOrders with data set &quot;only blank rows&quot;" file="/var/www/html/dfms/tests/unit/InventoryCalculationTest.php" line="44" class="InventoryCalculationTest" classname="InventoryCalculationTest" assertions="1" time="0.000332"/>
+          <testcase name="testRejectsInvalidOrders with data set &quot;missing product&quot;" file="/var/www/html/dfms/tests/unit/InventoryCalculationTest.php" line="44" class="InventoryCalculationTest" classname="InventoryCalculationTest" assertions="1" time="0.000539"/>
+          <testcase name="testRejectsInvalidOrders with data set &quot;zero quantity&quot;" file="/var/www/html/dfms/tests/unit/InventoryCalculationTest.php" line="44" class="InventoryCalculationTest" classname="InventoryCalculationTest" assertions="1" time="0.000334"/>
+          <testcase name="testRejectsInvalidOrders with data set &quot;negative rate&quot;" file="/var/www/html/dfms/tests/unit/InventoryCalculationTest.php" line="44" class="InventoryCalculationTest" classname="InventoryCalculationTest" assertions="1" time="0.000313"/>
+          <testcase name="testRejectsInvalidOrders with data set &quot;duplicate product&quot;" file="/var/www/html/dfms/tests/unit/InventoryCalculationTest.php" line="44" class="InventoryCalculationTest" classname="InventoryCalculationTest" assertions="1" time="0.000298"/>
+        </testsuite>
+      </testsuite>
+      <testsuite name="LicenseTokenVerifierTest" file="/var/www/html/dfms/tests/unit/LicenseTokenVerifierTest.php" tests="3" assertions="3" errors="0" failures="0" skipped="0" time="0.001219">
+        <testcase name="testAcceptsValidHs256Token" file="/var/www/html/dfms/tests/unit/LicenseTokenVerifierTest.php" line="14" class="LicenseTokenVerifierTest" classname="LicenseTokenVerifierTest" assertions="1" time="0.000495"/>
+        <testcase name="testRejectsInvalidHs256Signature" file="/var/www/html/dfms/tests/unit/LicenseTokenVerifierTest.php" line="24" class="LicenseTokenVerifierTest" classname="LicenseTokenVerifierTest" assertions="1" time="0.000300"/>
+        <testcase name="testRejectsTokenForDifferentInstallation" file="/var/www/html/dfms/tests/unit/LicenseTokenVerifierTest.php" line="34" class="LicenseTokenVerifierTest" classname="LicenseTokenVerifierTest" assertions="1" time="0.000424"/>
+      </testsuite>
+      <testsuite name="LocalizationTest" file="/var/www/html/dfms/tests/unit/LocalizationTest.php" tests="4" assertions="1643" errors="0" failures="0" skipped="0" time="0.005950">
+        <testcase name="testCataloguesAreValidUtf8WithoutReplacementCharacters" file="/var/www/html/dfms/tests/unit/LocalizationTest.php" line="18" class="LocalizationTest" classname="LocalizationTest" assertions="6" time="0.000314"/>
+        <testcase name="testCoreKeysAreTranslatedInBothLocales" file="/var/www/html/dfms/tests/unit/LocalizationTest.php" line="30" class="LocalizationTest" classname="LocalizationTest" assertions="1632" time="0.002684"/>
+        <testcase name="testUntranslatedKeysStillFallBackToEnglish" file="/var/www/html/dfms/tests/unit/LocalizationTest.php" line="53" class="LocalizationTest" classname="LocalizationTest" assertions="2" time="0.001613"/>
+        <testcase name="testLanguageServiceSwitchesLocale" file="/var/www/html/dfms/tests/unit/LocalizationTest.php" line="64" class="LocalizationTest" classname="LocalizationTest" assertions="3" time="0.001339"/>
+      </testsuite>
+      <testsuite name="MilkCollectionRulesTest" file="/var/www/html/dfms/tests/unit/MilkCollectionRulesTest.php" tests="11" assertions="15" errors="0" failures="0" skipped="0" time="0.003650">
+        <testcase name="testGoodMilkPasses" file="/var/www/html/dfms/tests/unit/MilkCollectionRulesTest.php" line="18" class="MilkCollectionRulesTest" classname="MilkCollectionRulesTest" assertions="2" time="0.000712"/>
+        <testcase name="testEachRuleCanFail" file="/var/www/html/dfms/tests/unit/MilkCollectionRulesTest.php" line="25" class="MilkCollectionRulesTest" classname="MilkCollectionRulesTest" assertions="2" time="0.000381"/>
+        <testcase name="testBoundaryValuesPass" file="/var/www/html/dfms/tests/unit/MilkCollectionRulesTest.php" line="34" class="MilkCollectionRulesTest" classname="MilkCollectionRulesTest" assertions="1" time="0.000310"/>
+        <testcase name="testUntestedAdulterationFails" file="/var/www/html/dfms/tests/unit/MilkCollectionRulesTest.php" line="40" class="MilkCollectionRulesTest" classname="MilkCollectionRulesTest" assertions="1" time="0.000256"/>
+        <testcase name="testBlankSettingSwitchesCheckOff" file="/var/www/html/dfms/tests/unit/MilkCollectionRulesTest.php" line="45" class="MilkCollectionRulesTest" classname="MilkCollectionRulesTest" assertions="2" time="0.000283"/>
+        <testcase name="testTemperatureCheckIsOffByDefault" file="/var/www/html/dfms/tests/unit/MilkCollectionRulesTest.php" line="52" class="MilkCollectionRulesTest" classname="MilkCollectionRulesTest" assertions="1" time="0.000270"/>
+        <testcase name="testCloseReconcilesWithinTolerance" file="/var/www/html/dfms/tests/unit/MilkCollectionRulesTest.php" line="57" class="MilkCollectionRulesTest" classname="MilkCollectionRulesTest" assertions="1" time="0.000267"/>
+        <testcase name="testCloseBlocksWhenNotReconciled" file="/var/www/html/dfms/tests/unit/MilkCollectionRulesTest.php" line="63" class="MilkCollectionRulesTest" classname="MilkCollectionRulesTest" assertions="1" time="0.000332"/>
+        <testcase name="testCloseBlocksLargeAllocationVariance" file="/var/www/html/dfms/tests/unit/MilkCollectionRulesTest.php" line="69" class="MilkCollectionRulesTest" classname="MilkCollectionRulesTest" assertions="1" time="0.000285"/>
+        <testcase name="testFailedTestMeansNothingAccepted" file="/var/www/html/dfms/tests/unit/MilkCollectionRulesTest.php" line="75" class="MilkCollectionRulesTest" classname="MilkCollectionRulesTest" assertions="2" time="0.000292"/>
+        <testcase name="testCloseNeedsItemsMeasurementAndTest" file="/var/www/html/dfms/tests/unit/MilkCollectionRulesTest.php" line="81" class="MilkCollectionRulesTest" classname="MilkCollectionRulesTest" assertions="1" time="0.000264"/>
+      </testsuite>
+      <testsuite name="ResourcePathsTest" file="/var/www/html/dfms/tests/unit/ResourcePathsTest.php" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.005457">
+        <testcase name="testEveryResourcePathHasAListRoute" file="/var/www/html/dfms/tests/unit/ResourcePathsTest.php" line="17" class="ResourcePathsTest" classname="ResourcePathsTest" assertions="1" time="0.005457"/>
+      </testsuite>
+      <testsuite name="SalesServiceCalculationTest" file="/var/www/html/dfms/tests/unit/SalesServiceCalculationTest.php" tests="11" assertions="31" errors="0" failures="0" skipped="0" time="0.004113">
+        <testcase name="testMoneyConversionIsExactAndRoundsHalfUp" file="/var/www/html/dfms/tests/unit/SalesServiceCalculationTest.php" line="14" class="SalesServiceCalculationTest" classname="SalesServiceCalculationTest" assertions="12" time="0.000913"/>
+        <testcase name="testRejectsNonNumericAmounts" file="/var/www/html/dfms/tests/unit/SalesServiceCalculationTest.php" line="31" class="SalesServiceCalculationTest" classname="SalesServiceCalculationTest" assertions="1" time="0.000338"/>
+        <testcase name="testCalculatesLinesTaxAndTotals" file="/var/www/html/dfms/tests/unit/SalesServiceCalculationTest.php" line="37" class="SalesServiceCalculationTest" classname="SalesServiceCalculationTest" assertions="6" time="0.000290"/>
+        <testcase name="testTotalsAvoidFloatingPointDrift" file="/var/www/html/dfms/tests/unit/SalesServiceCalculationTest.php" line="54" class="SalesServiceCalculationTest" classname="SalesServiceCalculationTest" assertions="1" time="0.000268"/>
+        <testcase name="testDiscountRequiresApprovalAndCannotExceedLine" file="/var/www/html/dfms/tests/unit/SalesServiceCalculationTest.php" line="63" class="SalesServiceCalculationTest" classname="SalesServiceCalculationTest" assertions="5" time="0.000299"/>
+        <testsuite name="SalesServiceCalculationTest::testRejectsInvalidLines" tests="5" assertions="5" errors="0" failures="0" skipped="0" time="0.001737">
+          <testcase name="testRejectsInvalidLines with data set &quot;zero quantity&quot;" file="/var/www/html/dfms/tests/unit/SalesServiceCalculationTest.php" line="88" class="SalesServiceCalculationTest" classname="SalesServiceCalculationTest" assertions="1" time="0.000314"/>
+          <testcase name="testRejectsInvalidLines with data set &quot;negative quantity&quot;" file="/var/www/html/dfms/tests/unit/SalesServiceCalculationTest.php" line="88" class="SalesServiceCalculationTest" classname="SalesServiceCalculationTest" assertions="1" time="0.000436"/>
+          <testcase name="testRejectsInvalidLines with data set &quot;negative rate&quot;" file="/var/www/html/dfms/tests/unit/SalesServiceCalculationTest.php" line="88" class="SalesServiceCalculationTest" classname="SalesServiceCalculationTest" assertions="1" time="0.000341"/>
+          <testcase name="testRejectsInvalidLines with data set &quot;tax over 100&quot;" file="/var/www/html/dfms/tests/unit/SalesServiceCalculationTest.php" line="88" class="SalesServiceCalculationTest" classname="SalesServiceCalculationTest" assertions="1" time="0.000325"/>
+          <testcase name="testRejectsInvalidLines with data set &quot;no description&quot;" file="/var/www/html/dfms/tests/unit/SalesServiceCalculationTest.php" line="88" class="SalesServiceCalculationTest" classname="SalesServiceCalculationTest" assertions="1" time="0.000320"/>
+        </testsuite>
+        <testcase name="testRejectsEmptyInvoice" file="/var/www/html/dfms/tests/unit/SalesServiceCalculationTest.php" line="106" class="SalesServiceCalculationTest" classname="SalesServiceCalculationTest" assertions="1" time="0.000268"/>
+      </testsuite>
+      <testsuite name="TableExporterTest" file="/var/www/html/dfms/tests/unit/TableExporterTest.php" tests="3" assertions="14" errors="0" failures="0" skipped="0" time="0.009176">
+        <testcase name="testColumnLetters" file="/var/www/html/dfms/tests/unit/TableExporterTest.php" line="13" class="TableExporterTest" classname="TableExporterTest" assertions="5" time="0.000514"/>
+        <testcase name="testCsvNeutralisesFormulasButKeepsNumbers" file="/var/www/html/dfms/tests/unit/TableExporterTest.php" line="22" class="TableExporterTest" classname="TableExporterTest" assertions="5" time="0.000300"/>
+        <testcase name="testXlsxIsAValidWorkbook" file="/var/www/html/dfms/tests/unit/TableExporterTest.php" line="34" class="TableExporterTest" classname="TableExporterTest" assertions="4" time="0.008362"/>
+      </testsuite>
+      <testsuite name="VaccinationScheduleTest" file="/var/www/html/dfms/tests/unit/VaccinationScheduleTest.php" tests="4" assertions="5" errors="0" failures="0" skipped="0" time="0.001239">
+        <testcase name="testIntervalAddsDays" file="/var/www/html/dfms/tests/unit/VaccinationScheduleTest.php" line="13" class="VaccinationScheduleTest" classname="VaccinationScheduleTest" assertions="1" time="0.000436"/>
+        <testcase name="testIntervalCrossesYear" file="/var/www/html/dfms/tests/unit/VaccinationScheduleTest.php" line="18" class="VaccinationScheduleTest" classname="VaccinationScheduleTest" assertions="1" time="0.000288"/>
+        <testcase name="testLeapYear" file="/var/www/html/dfms/tests/unit/VaccinationScheduleTest.php" line="23" class="VaccinationScheduleTest" classname="VaccinationScheduleTest" assertions="1" time="0.000254"/>
+        <testcase name="testOneOffVaccineHasNoNextDose" file="/var/www/html/dfms/tests/unit/VaccinationScheduleTest.php" line="28" class="VaccinationScheduleTest" classname="VaccinationScheduleTest" assertions="2" time="0.000261"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

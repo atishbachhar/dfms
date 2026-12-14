@@ -1,0 +1,14 @@
+# SMS-CI4: the site is served from public/ without showing it in the address
+# (http://host/sms-ci4/page → public/page). Everything is routed into public/, so .env, app/,
+# system/, vendor/ and writable/ can never be opened over HTTP.
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

@@ -1,0 +1,117 @@
+Api Workflow Integration
+ [x] Api rejects requests without credentials
+ [x] Login page redirects already signed in users
+ [x] Bearer token authenticates and lists assigned farms
+ [x] Api refuses a farm the user is not assigned to
+ [x] Journal create post and reverse workflow
+ [x] Unbalanced journal is rejected
+ [x] Inventory stock endpoint returns farm scoped products
+ [x] Vaccination worklist is available
+ [x] Milk production rejects an empty batch
+ [x] Sales invoice rejects an empty line set
+ [x] Iot ingestion is idempotent for the same timestamp
+
+Backup
+ [x] Split sql keeps semicolons inside strings and skips comments
+ [x] Path rejects unsafe names
+ [x] Upload name is safe
+ [x] Recognises dfms backups
+ [x] Prune keeps the newest files of one prefix
+ [x] Size label
+
+Delivery Schedule
+ [x] Is due with data set "daily on start"
+ [x] Is due with data set "daily before start"
+ [x] Is due with data set "paused"
+ [x] Is due with data set "after end"
+ [x] Is due with data set "on end"
+ [x] Is due with data set "alternate even"
+ [x] Is due with data set "alternate odd"
+ [x] Is due with data set "alternate across month"
+ [x] Is due with data set "weekly same weekday"
+ [x] Is due with data set "weekly other day"
+ [x] Is due with data set "monthly same day"
+ [x] Is due with data set "monthly other day"
+ [x] Is due with data set "monthly 31st in February"
+ [x] Is due with data set "monthly 31st in April"
+ [x] Is due with data set "unknown frequency"
+
+Example Database
+ [x] Model find all
+ [x] Soft delete leaves row
+
+Example Session
+ [x] Session simple
+
+Health
+ [x] Is defined app path
+ [x] Base url has been set
+
+Installer Env
+ [x] Keeps secrets and quotes values
+ [x] Generates missing secrets
+ [x] Writes and keeps the api secret
+ [x] Defaults to the built in license server
+ [x] Reads values back from an env file
+
+Inventory Calculation
+ [x] Money helpers
+ [x] Calculates order totals
+ [x] Rejects invalid orders with data set "no lines"
+ [x] Rejects invalid orders with data set "only blank rows"
+ [x] Rejects invalid orders with data set "missing product"
+ [x] Rejects invalid orders with data set "zero quantity"
+ [x] Rejects invalid orders with data set "negative rate"
+ [x] Rejects invalid orders with data set "duplicate product"
+
+License Token Verifier
+ [x] Accepts valid hs 256 token
+ [x] Rejects invalid hs 256 signature
+ [x] Rejects token for different installation
+
+Localization
+ [x] Catalogues are valid utf 8 without replacement characters
+ [x] Core keys are translated in both locales
+ [x] Untranslated keys still fall back to english
+ [x] Language service switches locale
+
+Milk Collection Rules
+ [x] Good milk passes
+ [x] Each rule can fail
+ [x] Boundary values pass
+ [x] Untested adulteration fails
+ [x] Blank setting switches check off
+ [x] Temperature check is off by default
+ [x] Close reconciles within tolerance
+ [x] Close blocks when not reconciled
+ [x] Close blocks large allocation variance
+ [x] Failed test means nothing accepted
+ [x] Close needs items measurement and test
+
+Resource Paths
+ [x] Every resource path has a list route
+
+Sales Service Calculation
+ [x] Money conversion is exact and rounds half up
+ [x] Rejects non numeric amounts
+ [x] Calculates lines tax and totals
+ [x] Totals avoid floating point drift
+ [x] Discount requires approval and cannot exceed line
+ [x] Rejects invalid lines with data set "zero quantity"
+ [x] Rejects invalid lines with data set "negative quantity"
+ [x] Rejects invalid lines with data set "negative rate"
+ [x] Rejects invalid lines with data set "tax over 100"
+ [x] Rejects invalid lines with data set "no description"
+ [x] Rejects empty invoice
+
+Table Exporter
+ [x] Column letters
+ [x] Csv neutralises formulas but keeps numbers
+ [x] Xlsx is a valid workbook
+
+Vaccination Schedule
+ [x] Interval adds days
+ [x] Interval crosses year
+ [x] Leap year
+ [x] One off vaccine has no next dose
+
